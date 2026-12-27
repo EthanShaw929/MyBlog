@@ -154,7 +154,7 @@ const editorConfig = {
 					     题图那组带 .fm-row：它本来就是一行表单（label + 输入框 + 上传按钮），
 					     套上这个类就白拿 `.fm-row input` / `.fm-row > label` / `.fm-row .editor-btn--icon` 那几套样式。 -->
 					<div class="fm-row fm-row--meta">
-						<button type="button" class="fm-dd" id="fm-meta-dd" popovertarget="fm-meta" aria-label="题图 / 作者 / 译者 / 出版日期 / 来源 / 许可协议 / 标记 / 分类 / 标签 / 内容警告" aria-expanded="false">
+						<button type="button" class="fm-dd" id="fm-meta-dd" popovertarget="fm-meta" aria-label="题图 / 作者 / 译者 / 发表 / 来源 / 许可协议 / 标记 / 分类 / 标签 / 内容警告" aria-expanded="false">
 							<span class="fm-dd-text">更多</span>
 							<svg class="fm-dd-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.75L12 15.25L17.5 9.75" /></svg>
 						</button>
@@ -179,10 +179,10 @@ const editorConfig = {
 								<label for="fm-translator">译者</label>
 								<input id="fm-translator" type="text" placeholder="选填" />
 							</div>
-							<!-- 出版日期：只给摘抄（tags 含 quote）的文章显示，填所摘抄原文的发表日期
-							     （版权卡片「日期」一栏显示的就是它）；可以只写到年 / 年-月 / 年-月-日（没有时间点）。 -->
+							<!-- 发表：只给摘抄（tags 含 quote）的文章显示，填所摘抄原文的发表日期
+							     （版权卡片「发表」一栏显示的就是它）；可以只写到年 / 年-月 / 年-月-日（没有时间点）。 -->
 							<div class="fm-meta-group fm-row is-post-meta fm-pubdate-row" id="fm-pubdate-row" hidden>
-								<label for="fm-pubdate">出版日期</label>
+								<label for="fm-pubdate">发表</label>
 								<input id="fm-pubdate" type="text" placeholder="1918 / 1918-05 / 1918-05-15" autocomplete="off" spellcheck="false" />
 							</div>
 							<div class="fm-meta-group fm-row is-post-meta fm-score-row" id="fm-score-row" hidden>
@@ -1163,7 +1163,7 @@ const editorConfig = {
 					}
 					if (group === 'tags') {
 						syncScoreRow(); // 文学 tag 开关牵动「分数」栏
-						syncPubdateRow(); // 摘抄（quote）tag 开关牵动「出版日期」栏
+						syncPubdateRow(); // 摘抄（quote）tag 开关牵动「发表」栏
 					}
 					setDirty(true);
 				});
@@ -1295,8 +1295,8 @@ const editorConfig = {
 				setDirty(true);
 			});
 
-			// 出版日期（frontmatter 的 `publishDate`）：只给摘抄（tags 含 quote）的文章显示。
-			// 这类文章版权卡片的「日期」一栏取这里填的原文发表日期，不取文章 date；
+			// 发表（frontmatter 的 `publishDate`）：只给摘抄（tags 含 quote）的文章显示。
+			// 这类文章版权卡片的「发表」一栏取这里填的原文发表日期，不取文章 date；
 			// 可以只写到年 / 年-月 / 年-月-日（没有时间点）。
 			const pubdateInput = el<HTMLInputElement>('fm-pubdate');
 			const pubdateRow = el<HTMLDivElement>('fm-pubdate-row');

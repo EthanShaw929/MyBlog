@@ -5,7 +5,7 @@ import '../styles/music.css'
 import '../styles/print.css'
 import themeInitScript from '../vendor/theme-init.js?raw';
 import siteIcons from '../vendor/site-icons.json';
-import LikeButton from '../components/LikeButton.astro';
+import SupportButtons from '../components/SupportButtons.astro';
 import CopyrightCard from '../components/CopyrightCard.astro';
 import FontFaces from '../components/FontFaces.astro';
 import katexAsset from '../generated/katex.json';
@@ -85,8 +85,8 @@ const pageTitleText = titleToText(pageTitle);
 // 像试卷上老师用红笔批的分数，绝对定位叠在背景上、靠右对齐。没有 score 字段就不渲染。
 const literatureScore = frontmatter?.score != null && frontmatter?.score !== '' ? String(frontmatter.score) : '';
 const isLiteraturePost = Array.isArray(frontmatter?.tags) && frontmatter.tags.includes('literature');
-// 摘抄（tags 含 quote）：版权卡片「日期」一栏的值取所摘抄原文的发表日期（frontmatter.publishDate），
-// 不用文章自己的 date（标签仍叫「日期 / Date」）
+// 摘抄（tags 含 quote）：版权卡片「发表 / Published」一栏的值取所摘抄原文的发表日期（frontmatter.publishDate），
+// 不用文章自己的 date
 const isQuotePost = Array.isArray(frontmatter?.tags) && frontmatter.tags.includes('quote');
 const ogDescription = smartQuotes(description || (isEnglishRoute
     ? "Ethan's blog—music, creation, essays & achievements."
@@ -218,7 +218,7 @@ function formatTime(dateStr: string) {
     return `${h}:${mm}`;
 }
 
-/** 「出版日期」（摘抄文章用）：所摘抄原文的发表日期，可以只写到年 / 年-月 / 年-月-日（没有时间）。
+/** 「发表」（摘抄文章用）：所摘抄原文的发表日期，可以只写到年 / 年-月 / 年-月-日（没有时间）。
  *  1918 → 1918年 / 1918；1918-05 → 1918年5月 / May 1918；1918-05-15 → 1918年5月15日 / May 15, 1918。
  *  也容忍 / 和 . 作分隔符；认不出来就原样返回。 */
 function formatPartialDate(dateStr: string) {
@@ -240,9 +240,6 @@ function formatPartialDate(dateStr: string) {
     if (!d) return `${y}年${mo}月`;
     return `${y}年${mo}月${d}日`;
 }
-
-// 文章点赞：从路径取 slug（如 /blog/2026-07-01-hi → 2026-07-01-hi）
-const articleSlug = currentPath.startsWith('/blog') ? (currentPath.split('/').pop() || '') : '';
 
 const tagNames: Record<string, string> = isEnglishRoute ? tagNamesEn : tagNamesZh;
 
@@ -595,13 +592,14 @@ function getLangSwitchHref(pathname: string) {
 						author={frontmatter?.author || 'Ethan Shaw'}
 						translator={typeof frontmatter?.translator === 'string' ? frontmatter.translator.trim() : ''}
 						date={isQuotePost ? formatPartialDate(frontmatter?.publishDate) : pageDate}
+						isQuote={isQuotePost}
 						source={typeof frontmatter?.source === 'string' ? frontmatter.source.trim() : ''}
 						sourceUrl={typeof frontmatter?.sourceUrl === 'string' ? frontmatter.sourceUrl.trim() : ''}
 						licenseKey={typeof frontmatter?.license === 'string' ? frontmatter.license.trim() : ''}
 						isEnglish={isEnglishRoute}
 					/>
 				)}
-				{articleSlug && <LikeButton slug={articleSlug} lang={isEnglishRoute ? 'en' : 'zh'} />}
+				{currentPath.startsWith('/blog') && <SupportButtons lang={isEnglishRoute ? 'en' : 'zh'} />}
 			</div>
 		</main>
 

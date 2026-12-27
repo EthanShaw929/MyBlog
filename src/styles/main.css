@@ -491,18 +491,18 @@ footer {
 }
 
 /* 有题头图时：分类/标签行移到图片下方，与正文左边缘对齐。
-   默认按双栏（≥1250 及 1249 附近的边界宽度）对齐 1100 居中容器；
-   边界宽度下正文仍为双栏，保持默认即可对齐，避免断点 gap 漏匹配 */
+   宽屏（≥1280）：正文 800 居中、外层 main 同宽 ⇒ 左缘 = 50vw − 400；
+   800~1279：正文单栏是 800 外盒 + 左右 32 padding（内容 736），行宽 800 并保留 32px padding 对齐正文文字 */
 .page-hero.has-hero-image .article-tags {
     align-self: flex-start;
     width: min(800px, 100%);   /* 撑满 800px 正文宽：让 .ai-badge 的 margin-left:auto 能推到 tag 行右端 */
-    padding: 0;                /* 双栏：行已=800 正文列，去 32px padding 使 tag 文字/徽标贴合正文左右缘 */
+    padding: 0;                /* 宽屏：行已=800 正文列，去 32px padding 使 tag 文字/徽标贴合正文左右缘 */
     margin-top: 14px;
     margin-bottom: 20px;
-    margin-left: calc(50vw - 516px);   /* 双栏：对齐 800 正文列左缘（1100 容器内 grid 居中偏移 34px；原 550 对齐容器会偏左 34） */
+    margin-left: calc(50vw - 400px);
 }
-/* 单栏（800~1249）：与正文（800 居中）左边缘对齐；tag 行比正文文字宽 32px/边，保留 padding 32 使内容对齐正文 */
-@media (min-width: 800px) and (max-width: 1249px) {
+/* 单栏（800~1279）：与正文（800 居中）左边缘对齐；tag 行比正文文字宽 32px/边，保留 padding 32 使内容对齐正文 */
+@media (min-width: 800px) and (max-width: 1279px) {
     .page-hero.has-hero-image .article-tags {
         margin-left: calc(50vw - 400px);
         padding: 0 32px;
@@ -516,13 +516,13 @@ footer {
     }
 }
 
-/* 非题图文章：双栏（≥1250）下 .article-tags 跟随 800 正文列而非 1100 hero 容器——
-   hero-content 左缘在 50vw-550，正文列左缘在 50vw-516，故 +34px 左移、限宽 800；
-   单栏/移动端由下方 @media(max-width:1249) 重置回自适应宽 + margin-left:0 */
+/* 非题图文章：宽屏（≥1280）hero-content 是 864 居中盒（800 内容 + 两侧各 32 给 h1/date 的 padding），
+   .article-tags 再左移 32、限宽 800，让 tag 文字/徽标贴合 800 正文左右缘；
+   单栏/移动端由下方 @media(max-width:1279) 重置回自适应宽 + margin-left:0 */
 .is-article-page .page-hero:not(.has-hero-image) section.hero-content .article-tags {
     width: min(800px, 100%);
-    margin-left: 34px;
-    padding: 0;              /* 双栏：行=800 正文列，去 padding 使 tag 文字/徽标贴合正文左右缘 */
+    margin-left: 32px;
+    padding: 0;
 }
 
 /* 移动端：内页题头图改用 16:9（卡片图统一用 10:3） */
@@ -631,14 +631,6 @@ footer {
     white-space: nowrap;
     pointer-events: none;
     user-select: none;
-}
-
-/* 双栏（≥1250px，不是 1200）：标题区横跨 1100px（正文 800 + 目录 200 + 32 间隙），
-   分数装饰右缘收进正文列右缘，别跑到右侧目录上方。正文列右缘距标题区右缘 = 1100 − (34 + 800) = 266px */
-@media (min-width: 1250px) {
-    .is-article-page .page-hero .literature-score {
-        right: 266px;
-    }
 }
 
 /* 主页标题：收缩到文字宽度，让渐变完整铺满文字（保持原有左对齐，仅主页，文章页不受影响）。
@@ -780,6 +772,7 @@ body.is-posts-index .page-hero h1 {
     font-family: 'Source Serif 4', 'Noto Serif SC', serif;
     font-weight: 900;
     font-size: 2rem;
+    line-height: 1.4;
     text-align: center;
 }
 .typography-body .text-style-hei {
@@ -787,6 +780,7 @@ body.is-posts-index .page-hero h1 {
     font-family: var(--font-inter), 'Noto Sans SC', -apple-system, sans-serif;
     font-weight: 900;
     font-size: 2rem;
+    line-height: 1.4;
     text-align: center;
 }
 
@@ -1119,7 +1113,9 @@ html[lang='zh-CN'] .typography-body i {
     border-bottom: 1.5px solid transparent; /* 默认下划线为透明 */
     transition: border-color 0.2s ease; /* 渐变过渡效果 */
 }
-.typography-body a:hover:not(.post-title-link) {
+/* 正文链接 hover 才出现的蓝色下划线：按钮式链接（支持按钮 / 音乐卡片平台按钮）自己带边框，
+   不能吃这条下划线，否则 hover 时胶囊底部会多出一条蓝线（触屏 / 混合设备上音乐卡片偶发同款） */
+.typography-body a:hover:not(.post-title-link):not(.support-btn):not(.music-link) {
     border-bottom-color: var(--primary-blue);
 }
 
@@ -1847,6 +1843,7 @@ html[lang='en-US'] .typography-body .footnotes::before {
     line-height: 1;
     pointer-events: none;
     user-select: none;
+    letter-spacing: -0.03em;
 }
 
 .post-list {
@@ -1989,85 +1986,144 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
 }
 
 /* ==========================================================================
-   ❤️ 文章点赞（Like Button）— 正文末尾左对齐，仅爱心 + 点赞数
+   ☕ 文章支持按钮（Support Buttons）— 文章末尾两个圆形按钮
+   正文列 800 与外层 main 同宽且居中 ⇒ 放在正文末尾就居中以整页为准；
+   样式同右下角语言 / 主题按钮：44px 圆形、卡片底、细边、阴影、hover 放大变蓝
    ========================================================================== */
-.like-section {
-    display: flex;
-    align-items: flex-start;
-    margin: 2.5rem 0 0;
+.support-actions {
     position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 2.5rem 0 0;
 }
 
-/* 裸爱心按钮：无框无底，纯图标 + 数字 */
-.like-btn {
-    display: inline-flex;
-    align-items: center;   /* 这颗心比 1em 大（1.35em），基线对齐会把按钮顶高 4px ⇒ 保持居中，靠下面 translate 微调 */
-    gap: 8px;
-    padding: 4px 0;
-    border: none;
-    background: transparent;
-    color: var(--text-sub);
-    font-family: var(--font-google-sans-flex), var(--font-inter), 'Noto Sans SC', sans-serif;
-    font-weight: 500;
-    font-size: 1rem;
+/* 选择器要压过 .typography-body a / a:hover（它会给正文链接加蓝色、透明下边框） */
+.typography-body .support-actions .support-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--card-bg);
+    color: var(--text-main);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--item-border);
+    box-shadow: var(--card-shadow);
+    /* 不做 scale 缩放：正文里的按钮位置会落在任意非整数像素上，hover 缩放动画会让边框 / 图标
+       在亚像素取整时左右或上下「跳」一下（各文章、各按钮方向还不一样）；
+       只过渡颜色和阴影，宽高始终恒为 44px */
+    transition: color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     cursor: pointer;
-    transition: color 0.25s ease, transform 0.25s ease;
+    text-decoration: none;
     user-select: none;
 }
 
-.like-btn .like-heart {
-    width: 1.35em;
-    height: 1.35em;
+.typography-body .support-actions .support-btn svg {
+    width: 20px;
+    height: 20px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 3.6;   /* viewBox 由 24 放大到 48，描边同步 ×2 保持视觉一致 */
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    --pop-end: 1;        /* 动画结束帧缩放（非 hover） */
-    /* 居中之后心形比数字的视觉中心（字高中心）低 0.5px（13.33px 字号实测，GSF）⇒ 提上来。
-       ⚠️ 用 translate 而不是 transform：transform 得留给 hover / likePop 的 scale()。 */
-    translate: 0 -0.038em;
-    transition: transform 0.25s ease, fill 0.2s ease;
+}
+
+/* 咖啡图标是 24 格、图形本身只占中间约 17.5 格；放大到 22px 才和邮件图标（48 格 20px）视觉等大 */
+.typography-body .support-actions .support-btn--reward svg {
+    width: 22px;
+    height: 22px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .like-btn:hover .like-heart {
-        --pop-end: 1.15;     /* hover 时动画结束帧 = hover 放大值，动画结束无缝衔接，无瞬跳 */
-        transform: scale(1.15);
+    .typography-body .support-actions .support-btn:hover {
+        color: var(--primary-blue);
+        border-color: var(--item-border);
+        box-shadow: var(--card-hover-shadow);
     }
 }
 
-/* 点赞数：等宽数字，左对齐 */
-.like-count {
-    font-variant-numeric: tabular-nums;
-    text-align: left;
-    font-stretch: 75%;
+.typography-body .support-actions .support-btn--reward[aria-expanded='true'] {
+    color: var(--primary-blue);
 }
 
-/* 已点赞：心形实心红（复用 tag-red 红，亮暗自动适配） */
-.like-btn.is-liked {
-    color: var(--color-red);
-}
-.like-btn.is-liked .like-heart {
-    fill: currentColor;
-    stroke: currentColor;
-}
-.like-btn.is-pending {
-    opacity: 0.6;
+/* 赞赏码气泡：挂在按钮上方，尖角指向第二个按钮（44px + 16px 间距 ⇒ 中心偏移 30px） */
+.support-bubble {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 14px);
+    width: min(260px, calc(100vw - 48px));
+    padding: 16px 16px 28px;
+    border: 1px solid var(--item-border);
+    border-radius: var(--card-radius);
+    background: var(--card-bg);
+    box-shadow: var(--card-hover-shadow);
+    color: var(--text-main);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    /* 不写下移位移：气泡初态若向下偏 8px，展开动画期间底部的透明悬停桥会临时压到按钮上沿，
+       抢走 :hover 造成按钮一抖（只做缩放 + 淡入，原点在底部） */
+    transform: translate(-50%, 0) scale(0.96);
+    transform-origin: 50% 100%;
     pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    z-index: 10;
 }
 
-/* 点赞瞬间的心跳动画 */
-@keyframes likePop {
-    0%   { transform: scale(1); }
-    30%  { transform: scale(1.3); }
-    60%  { transform: scale(0.92); }
-    100% { transform: scale(var(--pop-end)); }   /* 结束帧跟随 hover：hover 1.15 / 非 hover 1 */
+.support-bubble.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0) scale(1);
+    pointer-events: auto;
 }
 
-/* 心跳动画改为 JS 临时添加 like-pop 触发，播完即移除，不与 hover 的 transform 冲突 */
-.like-btn.like-pop .like-heart {
-    animation: likePop 0.45s ease;
+/* 透明桥：气泡底到按钮顶之间那 14px 间隙也算气泡的悬停区，鼠标从按钮移到气泡上时不会断掉 hover。
+   高度只取 10px，底部留 4px 空隙：按钮 hover 放大 1.1 时顶边会向上多出 2.2px，
+   桥若贴到按钮顶会把放大的那截盖住 ⇒ pointer 在按钮与桥之间来回切换，按钮上下抖动 */
+.support-bubble::before {
+    content: "";
+    position: absolute;
+    left: calc(50% + 30px);
+    bottom: -10px;
+    width: 44px;
+    height: 10px;
+    transform: translateX(-50%);
+}
+
+.support-bubble::after {
+    content: "";
+    position: absolute;
+    left: calc(50% + 30px);
+    bottom: -7px;
+    width: 12px;
+    height: 12px;
+    background: var(--card-bg);
+    border-right: 1px solid var(--item-border);
+    border-bottom: 1px solid var(--item-border);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.support-bubble .support-qr {
+    display: block;
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: var(--card-radius);
+    border: none;
+    box-shadow: none;
+}
+
+.support-bubble .support-bubble-note {
+    margin: 10px 0 0;
+    color: var(--text-sub);
+    font-size: 0.82rem;
+    line-height: 1.4;
 }
 
 .post-list.is-transitioning {
@@ -2204,9 +2260,9 @@ body.is-rss-page .page-hero h1 {
 }
 
 /* 宽屏：标题区收到 800（跟卡片同一列），标题文字左缘正好落在卡片左缘。
-   ⚠️ 得写 body.is-rants-index 提高一段权重：文章那套 1100 宽的标题区规则
+   ⚠️ 得写 body.is-rants-index 提高一段权重：文章那套标题区规则
    （.is-article-page .page-hero section.hero-content）排在本文件更后面，同级会被它抢走。 */
-@media (min-width: 1250px) {
+@media (min-width: 1280px) {
     body.is-rants-index .page-hero section.hero-content {
         align-self: auto;
         margin-left: 0;
@@ -2214,10 +2270,10 @@ body.is-rss-page .page-hero h1 {
     }
 }
 
-/* 页脚跟版心（main 那个 800 的盒子）同宽：宽屏下比卡片左右各宽 32，分割线正好齐版心边缘。
-   首页、/ramblings、/archives、/search 都是这种「内容列 736、版心 800」的页面（body 都带 is-listing-page）；
-   文章页不动 —— 那边页脚跟标题区、上下篇导航本来就是同一带宽（1100）。 */
-body.is-listing-page footer {
+/* 页脚跟版心（main 那个 800 的盒子）同宽：列表页（首页、/ramblings、/archives、/search）
+   和文章页的外层宽度都是 800，分割线正好齐版心边缘 */
+body.is-listing-page footer,
+body.is-article-page footer {
     width: 100%;
     max-width: 800px;
 }
@@ -2263,12 +2319,9 @@ body.is-listing-page footer {
 /* 图标与文字的垂直对齐（GSF 换上来后暴露的）：GSF 的升部/降部不对称，align-items: center 对的是
    行盒（含半行距），图标就比文字的视觉中心偏低 —— 16px 字号下实测日期组低 1.4px、时间组低 0.9px。
    改成基线对齐 + 把图标中心抬到「字高中心」（cap/2 在基线之上）：cap 是字体自己的字高单位，
-   换字体不用重调；比 1em 高的图标（文章点赞那颗 1.35em）按它自己的半高算。
-   ⚠️ 每组第一条是 cap 单位不被支持时的退路（按 cap ≈ 0.7em 估）。
-   ⚠️ 点赞那颗用 translate 而不是 transform：那条 transform 还得留给 hover / likePop 动画的 scale()。 */
+   换字体不用重调。每组第一条是 cap 单位不被支持时的退路（按 cap ≈ 0.7em 估）。 */
 .date svg.date-icon,
-.post-meta-item svg.date-icon,
-.post-meta-item .like-heart {
+.post-meta-item svg.date-icon {
     translate: 0 0.15em;
     translate: 0 calc(0.5em - 0.5cap);
 }
@@ -2336,11 +2389,6 @@ body.is-listing-page footer {
 
 .rants-grid .rant-card .rant-card-body :is(h1, h2, h3, h4, h5, h6):hover {
     color: var(--text-main);
-}
-
-/* 卡片里的点赞：贴着卡片底，间距比文章末尾那套（2.5rem）收紧 */
-.rant-card .like-section {
-    margin: 0.9rem 0 0;
 }
 
 /* 卡片里的注脚：文章那套是 4rem 的顶部留白（给整篇用的），塞进卡片里空得太夸张 ⇒ 收紧到跟段落间距一档。
@@ -2422,7 +2470,7 @@ body.is-listing-page footer {
 }
 
 /* 4. 列表页卡片专属的日期样式 */
-/* 卡片元信息行：日期/时间/点赞三组，放不下时自动换行 */
+/* 卡片元信息行：日期/时间两组，放不下时自动换行 */
 .post-meta {
     display: flex;
     flex-wrap: wrap;
@@ -2436,16 +2484,14 @@ body.is-listing-page footer {
     user-select: none;
 }
 
-/* 日期与点赞共用一个条目类：改此处 CSS，两者同步生效 */
+/* 日期与时间共用一个条目类：改此处 CSS，两者同步生效 */
 .post-meta-item {
     display: inline-flex;
     align-items: baseline;
     gap: 4px;
 }
 /* 图标必须显式锁定尺寸（1em 随字号）：SVG 一旦失去显式宽高，
-   会按各自容器的内容摊派尺寸（日期旁文本长 → 89px，心形旁数字短 → 11px），
-   两图标就会大小漂移、永远对不齐。锁定 1em 才能让两者恒定同步。 */
-.post-meta-item .like-heart,
+   会按各自容器的内容摊派尺寸，两图标就会大小漂移、永远对不齐。锁定 1em 才能让两者恒定同步。 */
 .date svg.date-icon,
 .post-meta-item svg.date-icon {
     width: 1em;
@@ -2464,22 +2510,14 @@ body.is-listing-page footer {
     margin-left: 8px;
 }
 
-/* 主页卡片：日期/时间/点赞拆成三组后，时间图标不再额外左偏移（组间距由 .post-meta 的 gap 提供） */
+/* 主页卡片：日期/时间拆成两组后，时间图标不再额外左偏移（组间距由 .post-meta 的 gap 提供） */
 .post-meta .post-meta-item svg.date-icon.time-icon {
     margin-left: 0;
 }
-/* 有 AI 徽标的卡片：底部信息（日期/时间/点赞）预留右下角空间，窄屏换行时也不撞右下角的 AI 徽标
+/* 有 AI 徽标的卡片：底部信息（日期/时间）预留右下角空间，窄屏换行时也不撞右下角的 AI 徽标
    （AI 徽标 absolute 在 right:24 bottom:20，宽约 45px；预留 56px 内容右缘与 AI 左缘留 ~11px 间距） */
 .post-item:has(.ai-badge) .post-meta {
     padding-right: 56px;
-}
-
-.post-like-meta.is-liked {
-    color: var(--color-red);
-}
-.post-like-meta.is-liked .like-heart {
-    fill: currentColor;
-    stroke: currentColor;
 }
 
 html[lang='en-US'] .typography-body,
@@ -2567,7 +2605,7 @@ html[lang='en-US'] .post-title-link {
 }
 
 /* 主页卡片：AI 徽标锁死在卡片右下角（absolute，不参与底部信息流式布局；
-   底部信息（日期/时间/点赞）窄屏换行时自动给右下角腾位置，AI 徽标始终可见） */
+   底部信息（日期/时间）窄屏换行时自动给右下角腾位置，AI 徽标始终可见） */
 .post-item .ai-badge {
     position: absolute;
     right: 24px;
@@ -3118,7 +3156,7 @@ html[lang='zh-CN'] .cat-filter-btn {
     max-width: 264px;
     max-height: 60vh;
     overflow-y: auto;
-    display: none;                 /* 默认隐藏；仅 <1250px（无右侧目录）时由媒体查询显示 */
+    display: none;                 /* 默认隐藏；仅 <1280px（无右侧目录）时由媒体查询显示 */
     opacity: 0;
     visibility: hidden;
     transform: translateY(20px);   /* 与 nav-dropdown 方向相反：从下方（按钮方向）向上弹出 */
@@ -3163,95 +3201,70 @@ html[lang='zh-CN'] .cat-filter-btn {
     font-weight: 700;
 }
 
-/* ===== 桌面布局（默认，≥1250px）：正文与目录双栏整体居中（正文左 800px，目录右 200px） ===== */
-/* 文章页标题区（page hero）与正文左缘对齐，跟随双栏布局而非居中（仅文章页生效，主页保持居中）
-   双栏（≥1250）：标题 max-width 1100 横跨「正文 + 目录」总列宽（h1 左右 padding 与 main 的 padding 相抵，
-   文字恰好填满内容区）；<1250 由下方断点恢复为 800px 正文宽 */
-.is-article-page .page-hero section.hero-content {
-    align-self: flex-start;
-    margin-left: calc(50vw - 550px);
-    max-width: 1100px;
-}
-.typography-body:has(.toc) {
-    max-width: 1100px;
-    display: grid;
-    grid-template-columns: minmax(0, 800px) 200px;
-    column-gap: 2rem;
-    justify-content: center;
-    margin: 0 auto;
-    align-items: start;
-}
-.typography-body:has(.toc) .post-body {
-    order: 1;
-    min-width: 0;
-}
-.typography-body:has(.toc) .toc {
-    order: 2;
-    position: sticky;
-    top: 96px;
-    margin-bottom: 0;
-    max-height: calc(100vh - 130px);
-    overflow-y: auto;
-}
-.post-nav {
-    max-width: 1100px;
+/* ===== 宽屏布局（≥1280px）：正文 800 居中，外层 main 也是 800；目录右挂在 main 外面 =====
+   外层 main 与内容层同宽（800，去掉左右 padding）且居中；目录是 grid 第二列（200px），
+   从 main 右缘再往外挂 32px 间隙 ⇒ 在 1280 宽下：内容 240..1040、目录 1072..1272，不挤出视口。
+   宽度不够（<1280）时由下方断点切回单栏（800 外盒 + 32 padding）+ 右下角目录按钮/弹层。 */
+@media (min-width: 1280px) {
+    /* 文章页标题区：内容宽 800，连同 h1/date 自带的左右 32 padding 共 864 居中，
+       文字左右缘正好落在 800 正文列上 */
+    .is-article-page .page-hero section.hero-content {
+        align-self: center;
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 864px;
+    }
+    .typography-body:has(.toc) {
+        max-width: 800px;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 800px 200px;
+        column-gap: 2rem;
+        justify-content: start;   /* 列总宽 1032 > 800：第一列贴左（= main 居中），第二列溢出到右侧外面 */
+        margin: 0 auto;
+        align-items: start;
+    }
+    .typography-body:has(.toc) .post-body {
+        order: 1;
+        min-width: 0;
+    }
+    .typography-body:has(.toc) .toc {
+        order: 2;
+        position: sticky;
+        top: 96px;
+        margin-bottom: 0;
+        /* 底部给右下角语言 / 主题按钮留 150px：窄桌面（如 1280）目录会横跨到按钮下方，留空防遮挡 */
+        max-height: calc(100vh - 96px - 150px);
+        overflow-y: auto;
+    }
+    /* 上下篇导航外层同宽 800，内边距去掉左右 32 让卡片与正文 / 版权卡片左右缘对齐 */
+    .post-nav {
+        padding-left: 0;
+        padding-right: 0;
+    }
 }
 
-/* 宽度不足以显示右侧目录（<1250px）时：撤销双栏为单栏，隐藏正文顶部目录，改用右下角按钮 + 弹层 */
-@media (max-width: 1249px) {
+/* 宽度不足以显示右侧目录（<1280px）：单栏，隐藏正文顶部目录，改用右下角按钮 + 弹层 */
+@media (max-width: 1279px) {
     .typography-body .toc { display: none; }
     .toc-toggle-btn { display: flex; }
     .toc-popup { display: block; }
-    /* 撤销双栏 → 单栏 */
-    .is-article-page .page-hero section.hero-content {
-        align-self: auto;
-        margin-left: 0;
-        max-width: 800px;
-    }
     /* 非题图文章 tag 行：单栏/移动端恢复自适应宽 + 无左偏移 + padding 对齐正文 */
     .is-article-page .page-hero:not(.has-hero-image) section.hero-content .article-tags {
         width: auto;
         margin-left: 0;
         padding: 0 32px;
     }
-    .typography-body:has(.toc) {
-        max-width: 800px;
-        display: block;
-        grid-template-columns: none;
-        column-gap: normal;
-        justify-content: normal;
-        margin: 0 auto;
-        align-items: normal;
-    }
-    .typography-body:has(.toc) .post-body { order: 0; }
-    .typography-body:has(.toc) .toc {
-        order: 0;
-        position: static;
-        top: auto;
-        margin-bottom: 1.5rem;
-        max-height: none;
-        overflow: visible;
-    }
-    .post-nav { max-width: 800px; }
 }
 
 /* RSS 页的目录：本来就不是文章，没有右侧栏的容身之处 ⇒ 无论多宽都只用移动端那套
-   （右下角按钮 + 弹层），不进入上面的双栏布局。 */
+   （右下角按钮 + 弹层），不进入上面的宽屏目录布局。 */
 .is-rss-page .toc-toggle-btn {
     display: flex;
 }
 
 .is-rss-page .toc-popup {
     display: block;
-}
-
-/* 800~1249px：有题头图时 hero 内容与正文（800px 居中）左边缘对齐，
-   覆盖上面断点里 .is-article-page .page-hero section.hero-content 的 margin-left:0 */
-@media (min-width: 800px) and (max-width: 1249px) {
-    .is-article-page .page-hero.has-hero-image .hero-content {
-        margin-left: calc(50vw - 400px);
-        margin-right: auto;
-    }
 }
 
 /* --- 9. 页面切换平滑过渡（View Transitions API） --- */

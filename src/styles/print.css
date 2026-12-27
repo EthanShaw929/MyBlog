@@ -2,7 +2,7 @@
    🖨️ 打印样式（以黑白打印为基准）
    ⚠️ 单独一份，由 Layout.astro 在 main.css 之后 import —— 打印规则要和屏幕规则
       同权重比源码顺序，必须排在 main.css 后面才压得住。
-   · 交互部件（导航、悬浮按钮、目录、点赞、翻页、复制工具栏、视频占位）一律不印；
+   · 交互部件（导航、悬浮按钮、目录、支持按钮、翻页、复制工具栏、视频占位）一律不印；
    · 暗色主题印在白纸上等于白字 ⇒ 纸上一律按亮色；
    · 黑白打印机只有灰度：分类/标签/徽标那一整套色相变量全塌成黑白灰，
      否则红色标签和蓝色标签会印成两坨看不出区别、浅色底又会变白；
@@ -95,7 +95,7 @@
     .cat-filter-bar,
     .code-toolbar,
     .score-toolbar,
-    .like-section,
+    .support-actions,
     .post-nav,
     .rant-preview,
     .rant-card-source,

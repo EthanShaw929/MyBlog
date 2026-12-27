@@ -1,0 +1,150 @@
+---
+/**
+ * 文章末尾的支持按钮：邮件 / 请我喝杯咖啡（微信赞赏码气泡）
+ * 放在文章正文末尾：版心 800 居中、正文内容列 736 也居中，所以两个按钮也居中以整页为准；
+ * 圆形样式与右下角语言 / 主题按钮一致；赞赏码来自主站 support 页面，弹窗改成挂在按钮上方的气泡。
+ * 样式在 main.css 的「文章支持按钮」一节统一维护。
+ */
+interface Props {
+	lang?: 'zh' | 'en';
+}
+
+const { lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
+---
+
+<div class="support-actions" data-support-actions data-pagefind-ignore>
+	<a
+		class="support-btn support-btn--email"
+		href="mailto:ethanshaw@ethan929.com"
+		aria-label={isEn ? 'Email me' : '发送邮件'}
+	>
+		<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+			<path d="M4 39H44V24V9H24H4V24V39Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+			<path d="M4 9L24 24L44 9" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+			<path d="M24 9H4V24" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+			<path d="M44 24V9H24" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+	</a>
+	<button
+		class="support-btn support-btn--reward"
+		type="button"
+		aria-label={isEn ? 'Buy me a coffee' : '请我喝杯咖啡'}
+		aria-expanded="false"
+		aria-controls="support-reward-bubble"
+		data-support-reward
+	>
+		<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+			<!-- 24 格咖啡图标 ×2 合并：杯身 / 波纹 / 手柄同第一枚（手柄不与杯身穿模），
+			     整体右移 2，热气在整体右移基础上再右移 1 -->
+			<g transform="translate(2 0)">
+				<path d="M6 20h28v10a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12V20z" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+				<path d="M33.492 33.452a6 6 0 1 0 .504-11.11" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+				<path d="M6 28c1.66 1.284 4.154 1.916 7 2 2.846.084 5.34-.716 7-2s4.154-2.034 7-2c2.846-.034 5.34.716 7 2" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+				<path d="M16 6A4.8 4.8 0 0 0 14 10a4.8 4.8 0 0 0 2 4m8-8a4.8 4.8 0 0 0-2 4 4.8 4.8 0 0 0 2 4" transform="translate(1 0)" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+			</g>
+		</svg>
+	</button>
+	<div
+		class="support-bubble"
+		id="support-reward-bubble"
+		role="dialog"
+		aria-label={isEn ? 'Reward' : '赞赏码'}
+		data-support-bubble
+	>
+		<img
+			class="support-qr"
+			src="/images/reward_code-440.webp"
+			data-src-light="/images/reward_code-440.webp"
+			data-src-dark="/images/reward_code_dark-440.webp"
+			alt={isEn ? 'WeChat reward code' : '微信赞赏码'}
+			width="440"
+			height="440"
+			loading="lazy"
+			decoding="async"
+		/>
+		<p class="support-bubble-note">{isEn ? 'Thank you for your support!' : '感谢您的鼓励与支持！'}</p>
+	</div>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-support-actions]').forEach((root) => {
+		const trigger = root.querySelector<HTMLButtonElement>('[data-support-reward]');
+		const bubble = root.querySelector<HTMLElement>('[data-support-bubble]');
+		const email = root.querySelector<HTMLAnchorElement>('.support-btn--email');
+		if (!trigger || !bubble) return;
+
+		let open = false;
+		let hideTimer = 0;
+		// 点击把气泡收起后、指针还停在按钮上时，别让 hover 立刻把它重新弹出来；移开再回来才恢复 hover 显示
+		let hoverSuppressed = false;
+		const setOpen = (next: boolean) => {
+			open = next;
+			bubble.classList.toggle('is-open', next);
+			trigger.setAttribute('aria-expanded', String(next));
+		};
+		const clearHideTimer = () => {
+			if (hideTimer) {
+				window.clearTimeout(hideTimer);
+				hideTimer = 0;
+			}
+		};
+		// 电脑端（支持 hover 的指针设备）hover 按钮显示气泡；离开按钮 / 气泡后延迟一小会儿收起，
+		// 留出从按钮跨过间隙移到气泡上的时间
+		const isHoverPointer = (event: PointerEvent) =>
+			event.pointerType !== 'touch' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+		const scheduleHide = () => {
+			clearHideTimer();
+			hideTimer = window.setTimeout(() => {
+				hideTimer = 0;
+				if (!trigger.matches(':hover') && !bubble.matches(':hover')) setOpen(false);
+			}, 120);
+		};
+
+		trigger.addEventListener('pointerenter', (event) => {
+			if (!isHoverPointer(event)) return;
+			clearHideTimer();
+			if (!hoverSuppressed) setOpen(true);
+		});
+		trigger.addEventListener('pointerleave', (event) => {
+			if (!isHoverPointer(event)) return;
+			hoverSuppressed = false;
+			scheduleHide();
+		});
+		bubble.addEventListener('pointerenter', (event) => {
+			if (!isHoverPointer(event)) return;
+			clearHideTimer();
+		});
+		bubble.addEventListener('pointerleave', (event) => {
+			if (!isHoverPointer(event)) return;
+			scheduleHide();
+		});
+
+		trigger.addEventListener('click', (event) => {
+			event.stopPropagation();
+			clearHideTimer();
+			if (open) {
+				setOpen(false);
+				hoverSuppressed = true;
+			} else {
+				setOpen(true);
+				hoverSuppressed = false;
+			}
+		});
+		email?.addEventListener('click', () => setOpen(false));
+		// 点击气泡本身 / 触发按钮之外都收起：不能只判断 root.contains，
+		// 否则点气泡阴影落在 .support-actions 空白处（按钮之间、气泡下方）时还在 root 里，气泡不会收
+		document.addEventListener('click', (event) => {
+			if (!open) return;
+			const target = event.target as Node;
+			if (bubble.contains(target) || trigger.contains(target)) return;
+			setOpen(false);
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && open) {
+				setOpen(false);
+				trigger.focus();
+			}
+		});
+	});
+</script>

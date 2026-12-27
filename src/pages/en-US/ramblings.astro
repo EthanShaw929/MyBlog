@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import LikeButton from '../../components/LikeButton.astro';
 import { formatDate, formatTime, getPostUrl, type Lang } from '../../lib/posts';
 
 const LANG: Lang = 'en';
@@ -15,9 +14,6 @@ const cards = await Promise.all(
             const url = getPostUrl(post, LANG);
             return {
                 url,
-                // The slug is the last URL segment: same value the single post page hands the like button,
-                // so both share one counter
-                slug: url.split('/').pop() || '',
                 date: formatDate(post.frontmatter?.date, LANG),                time: formatTime(post.frontmatter?.date, LANG),
                 ai: post.frontmatter?.ai === true,
                 html: typeof post.compiledContent === 'function' ? await post.compiledContent() : '',
@@ -68,7 +64,6 @@ const cards = await Promise.all(
                         </a>
                     </div>
                     <div class="rant-card-body" set:html={card.html} />
-                    <LikeButton slug={card.slug} lang={LANG} />
                 </article>
             ))}
         </div>

@@ -1545,7 +1545,7 @@ html.is-card-dragging { user-select: none; }
 /* 没挂「文学」tag 就没有「分数」这一栏（JS 按 tags 是否含 literature 切 [hidden]，同理得显式写） */
 .fm-score-row[hidden] { display: none; }
 
-/* 不是摘抄（tags 不含 quote）就没有「出版日期」这一栏（同理显式写） */
+/* 不是摘抄（tags 不含 quote）就没有「发表」这一栏（同理显式写） */
 .fm-pubdate-row[hidden] { display: none; }
 
 /* 这一行只剩触发器那枚按钮（面板是 popover，显隐/摆位都归 UA） */

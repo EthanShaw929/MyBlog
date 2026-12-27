@@ -1,42 +1,24 @@
 // 站点专属：同步赞赏码图片
 function syncThemeAssets(theme) {
     const isDark = theme === 'dark';
-    const qrImg = document.querySelector('.modal-qr');
-    const qrSource = document.querySelector('#modal-overlay picture source');
-    if (qrImg) qrImg.src = isDark ? "images/reward_code_dark.webp" : "images/reward_code.webp";
-    if (qrSource) qrSource.srcset = isDark ? "images/reward_code_dark.webp" : "images/reward_code.webp";
-}
-
-// 弹窗控制
-function toggleModal(id, show) {
-    const overlay = document.getElementById(id);
-    if (!overlay) return;
-    
-    if (show) {
-        document.body.style.overflow = 'hidden';
-        overlay.classList.add('active');
-    } else {
-        overlay.classList.remove('active');
-        setTimeout(() => {
-            // 只有当没有激活的弹窗时才恢复滚动
-            if (!document.querySelector('.modal-overlay.active')) {
-                document.body.style.overflow = '';
-            }
-        }, 300);
-    }
-}
-
-// 复制功能
-function copyToClipboard(text) {
-    navigator.clipboard.writeText(text).then(() => {
-        const isEn = document.documentElement.lang === 'en-US';
-        const msg = isEn ? 'Copied to clipboard' : '已复制群号到剪贴板';
-        showToast(msg);
-    }).catch(err => {
-        console.error('Failed to copy: ', err);
-        showToast('Copy failed', true);
+    document.querySelectorAll('.support-qr').forEach((img) => {
+        const wanted = isDark ? img.dataset.srcDark : img.dataset.srcLight;
+        if (wanted && img.getAttribute('src') !== wanted) img.setAttribute('src', wanted);
     });
 }
+
+// 空闲时把另一种主题的赞赏码也抓下来，气泡开着切主题就不会再闪一下空白
+function prefetchQrVariant() {
+    const img = document.querySelector('.support-qr');
+    if (!img) return;
+    const other = document.documentElement.getAttribute('data-theme') === 'dark'
+        ? img.dataset.srcLight
+        : img.dataset.srcDark;
+    if (!other) return;
+    const idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
+    idle(function () { new Image().src = other; });
+}
+document.addEventListener('DOMContentLoaded', prefetchQrVariant);
 
 // public/js/core.js
 
@@ -62,20 +44,3 @@ function initHeadingAnchors() {
 }
 // 3. 页面加载完成后自动运行
 document.addEventListener('DOMContentLoaded', initHeadingAnchors);
-
-// 4. 首页卡片点赞数（只读展示：数量 + 是否已赞，不可点击）
-function loadCardLikes() {
-    document.querySelectorAll('[data-like-meta]').forEach((el) => {
-        const slug = el.dataset.likeMeta;
-        if (!slug) return;
-        const countEl = el.querySelector('.like-count');
-        fetch(`/api/likes/${encodeURIComponent(slug)}`)
-            .then((res) => res.json())
-            .then((data) => {
-                if (countEl) countEl.textContent = String(data.count);
-                if (data.liked) el.classList.add('is-liked');
-            })
-            .catch(() => { /* 保持初始占位 */ });
-    });
-}
-document.addEventListener('DOMContentLoaded', loadCardLikes);

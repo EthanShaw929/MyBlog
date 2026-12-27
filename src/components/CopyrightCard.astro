@@ -25,10 +25,12 @@ interface Props {
 	sourceUrl?: string;
 	/** frontmatter 的 license（许可协议预设 key；空 / 不认识 → 默认 CC BY-NC-SA 4.0） */
 	licenseKey?: string;
+	/** 摘抄（tags 含 quote）：date 传的是原文的发表日期（publishDate），标签用「发表 / Published」 */
+	isQuote?: boolean;
 	isEnglish: boolean;
 }
 
-const { title, url, author, date, translator = '', source = '', sourceUrl = '', licenseKey = '', isEnglish } = Astro.props;
+const { title, url, author, date, translator = '', source = '', sourceUrl = '', licenseKey = '', isQuote = false, isEnglish } = Astro.props;
 const license = getLicense(licenseKey);
 const licenseHref = deedUrl(license, isEnglish ? 'en' : 'zh');
 const licenseName = getLicenseName(license, isEnglish ? 'en' : 'zh');
@@ -87,7 +89,7 @@ const displaySource = smartQuotes(sourceLabel);
 		)}
 		{date && (
 			<div>
-				<dt>{isEnglish ? 'Date' : '日期'}</dt>
+				<dt>{isEnglish ? (isQuote ? 'Published' : 'Date') : (isQuote ? '发表' : '日期')}</dt>
 				<dd class="copyright-date">{date}</dd>
 			</div>
 		)}

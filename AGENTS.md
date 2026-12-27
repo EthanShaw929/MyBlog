@@ -68,9 +68,9 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
   `sourceUrl`（来源链接，选填，渲染成与许可协议同款的链接；`source` 本身是网址时可不填，没写协议自动补 https）、
   `license`（许可协议预设 key，真源 `src/config/licenses.ts`，徽标在 `src/assets/licenses/<key>.svg`；不写或写了
   不认识的 key = 默认 `cc-by-nc-sa-4.0`，编辑器选回默认时不写这个字段）。tags 含 `quote`（摘抄）的文章：
-  卡片「日期 / Date」一栏的值取 `publishDate`（所摘抄原文的发表日期，可只写到年 / 年-月 / 年-月-日，不带时间，
+  卡片「发表 / Published」一栏的值取 `publishDate`（所摘抄原文的发表日期，可只写到年 / 年-月 / 年-月-日，不带时间，
   见 Layout.astro 的 `formatPartialDate`），不再用文章自己的 `date`；编辑器只在 quote tag 点亮时显示
-  「出版日期」一栏。日期数字带 `tabular-nums`（`.copyright-date`）。许可协议换选项时徽标 / 链接 / 说明文字一起跟着换。
+  「发表」一栏。日期数字带 `tabular-nums`（`.copyright-date`）。许可协议换选项时徽标 / 链接 / 说明文字一起跟着换。
   许可说明（`licenses.ts` 的 `zh` / `en`）和界面文案（标签、占位提示、aria-label 等）一律不使用括号，
   全角 `（）` 和半角 `()` 都不用；需要补充说明时用逗号或破折号展开。
 - 图标 / 标签 / 分类的真源分别是 `src/vendor/site-icons.json`、`src/config/tags.ts`、
