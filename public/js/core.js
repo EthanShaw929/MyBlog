@@ -1,25 +1,3 @@
-// 站点专属：同步赞赏码图片
-function syncThemeAssets(theme) {
-    const isDark = theme === 'dark';
-    document.querySelectorAll('.support-qr').forEach((img) => {
-        const wanted = isDark ? img.dataset.srcDark : img.dataset.srcLight;
-        if (wanted && img.getAttribute('src') !== wanted) img.setAttribute('src', wanted);
-    });
-}
-
-// 空闲时把另一种主题的赞赏码也抓下来，气泡开着切主题就不会再闪一下空白
-function prefetchQrVariant() {
-    const img = document.querySelector('.support-qr');
-    if (!img) return;
-    const other = document.documentElement.getAttribute('data-theme') === 'dark'
-        ? img.dataset.srcLight
-        : img.dataset.srcDark;
-    if (!other) return;
-    const idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
-    idle(function () { new Image().src = other; });
-}
-document.addEventListener('DOMContentLoaded', prefetchQrVariant);
-
 // public/js/core.js
 
 // 2. 纯正文标题锚点生成与平滑跳转（精准排除首页卡片标题）

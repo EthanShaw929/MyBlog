@@ -2108,7 +2108,7 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
     transform: translateX(-50%) rotate(45deg);
 }
 
-.support-bubble .support-qr {
+.typography-body .support-bubble .support-code {
     display: block;
     width: 190px;
     max-width: 100%;
@@ -2117,6 +2117,15 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
     border-radius: var(--card-radius);
     border: none;
     box-shadow: none;
+}
+/* 赞赏码主题切换：纯 CSS（手动主题看 data-theme，自动夜间看 prefers-color-scheme），
+   ⚠️ 别改回 JS 换 src：/js/core.js 缓存 1 小时，旧脚本会让手机上拿到错误的图 */
+.typography-body .support-bubble .support-code--dark { display: none; }
+:root[data-theme='dark'] .typography-body .support-bubble .support-code--light { display: none; }
+:root[data-theme='dark'] .typography-body .support-bubble .support-code--dark { display: block; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .typography-body .support-bubble .support-code--light { display: none; }
+    :root:not([data-theme='light']) .typography-body .support-bubble .support-code--dark { display: block; }
 }
 
 .support-bubble .support-bubble-note {

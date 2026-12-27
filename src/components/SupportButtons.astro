@@ -52,11 +52,19 @@ const isEn = lang === 'en';
 		aria-label={isEn ? 'Reward' : '赞赏码'}
 		data-support-bubble
 	>
+		<!-- 亮 / 暗两张图由 CSS 跟随 data-theme 与 prefers-color-scheme 切换：不依赖 JS，也不怕 /js/core.js 旧缓存 -->
 		<img
-			class="support-qr"
+			class="support-code support-code--light"
 			src="/images/reward_code-440.webp"
-			data-src-light="/images/reward_code-440.webp"
-			data-src-dark="/images/reward_code_dark-440.webp"
+			alt={isEn ? 'WeChat reward code' : '微信赞赏码'}
+			width="440"
+			height="440"
+			loading="lazy"
+			decoding="async"
+		/>
+		<img
+			class="support-code support-code--dark"
+			src="/images/reward_code_dark-440.webp"
 			alt={isEn ? 'WeChat reward code' : '微信赞赏码'}
 			width="440"
 			height="440"

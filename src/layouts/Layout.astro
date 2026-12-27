@@ -1050,6 +1050,9 @@ function getLangSwitchHref(pathname: string) {
 
 				var allLinks = [];
 				containers.forEach(function(container) {
+					// 清空旧内容再重建：含谱面的页面会在构建后处理（inline-scores.mjs）里把运行时 TOC 烤进 HTML，
+					// 客户端脚本再执行一次时若直接 append，就会出现两份目录
+					container.replaceChildren();
 					var title = document.createElement('div');
 					title.className = 'toc-title';
 					title.textContent = isEn ? 'Contents' : '目录';
