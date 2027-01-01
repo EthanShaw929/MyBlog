@@ -291,8 +291,8 @@ function getLangSwitchHref(pathname: string) {
 		    "preloaded but not used" 警告）。改成单一候选后，<picture> 在解析阶段就被扫描到
 		    （实测与 preload 只差 14ms），没有 preload 也几乎同步开抓。 */}
 
-		<!-- 拉丁字体自托管；JetBrains Mono 和思源黑体/宋体通过 Google Fonts API 加载。 -->
-		<FontFaces preload />
+		<!-- 全部字体自托管（按站点字符子集化，中文也在内）；preload 只列本页必用的正体。 -->
+		<FontFaces preload cat={isHome && !isEnglishRoute} />
 		<meta name="generator" content={Astro.generator} />
 		<title>{pageTitleText}</title>
 
@@ -5220,6 +5220,10 @@ function getLangSwitchHref(pathname: string) {
 		// ⚠️ 必须排在下面那段行尾标点脚本**之前**：插空隙会改变每个字的横向位置，行尾得在它之后重新量。
 		// ⚠️ 编辑器里的 contenteditable 也带 .typography-body，但那个 DOM 归 ProseMirror 管 ⇒ 见到 .editor-prose 就退。
 		const bodyForGap = document.querySelector('.typography-body');
+		// ⚠️ 先看正文里有没有汉字：探针本身要放「道」来量，英文文章（无线可补）也会因为探针
+		//    触发思源黑体的 unicode-range 匹配，白下 400+ KB 中文字体。没汉字就直接跳过整段。
+		const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+		const needsGap = !!bodyForGap && !document.querySelector('.editor-prose') && CJK.test(bodyForGap.innerText || '');
 		// 量一次内核在这处交界上会不会自己让空：同一个文本节点里的、跟跨行内元素的，各量一次。
 		const nativeGapAt = (crossElement: boolean): boolean => {
 			if (!bodyForGap) return false;
@@ -5248,9 +5252,9 @@ function getLangSwitchHref(pathname: string) {
 			probe.remove();
 			return withAutospace - withoutAutospace > 0.5;
 		};
-		const nativeGapInSameNode = nativeGapAt(false);
-		const nativeGapAcrossElements = nativeGapAt(true);
-		if (bodyForGap && !document.querySelector('.editor-prose') && !(nativeGapInSameNode && nativeGapAcrossElements)) {
+		const nativeGapInSameNode = needsGap ? nativeGapAt(false) : false;
+		const nativeGapAcrossElements = needsGap ? nativeGapAt(true) : false;
+		if (needsGap && !(nativeGapInSameNode && nativeGapAcrossElements)) {
 			const GAP_CLASS = 'cjk-latin-gap';
 			// 代码段、代码块不动（跟行尾标点那套一样），<br> 和块级元素都算「边界」（跨过去就不该补）
 			const SKIP = new Set(['PRE', 'CODE', 'KBD', 'SAMP', 'SCRIPT', 'STYLE', 'SVG', 'TEXTAREA', 'BR']);
@@ -5259,7 +5263,6 @@ function getLangSwitchHref(pathname: string) {
 				'ARTICLE', 'ASIDE', 'HEADER', 'FOOTER', 'TD', 'TH', 'DT', 'DD', 'DETAILS', 'SUMMARY', 'UL', 'OL', 'TABLE',
 			]);
 			// ⚠️ 只算表意文字和字母数字：中文标点不参与（Chromium 的 text-autospace 也是这么定的）
-			const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
 			const LATIN = /[A-Za-z0-9]/;
 
 			type GapChar = { node: Text; i: number; ch: string };

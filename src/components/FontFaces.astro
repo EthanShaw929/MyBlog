@@ -1,82 +1,41 @@
 ---
 /**
- * 一键把站点用到的字体注入页面。
+ * 站点字体入口（全部自托管，不再请求 Google Fonts / rsms.me）
  *
- * 两条路，各有原因：
+ * 字体文件由 scripts/build-fonts.py 按站点实际字符子集化，生成：
+ *   - src/styles/fonts.generated.css：每个族、每个样式（normal / italic）各自一条 @font-face，
+ *     全部带 unicode-range（取自子集字体真实 cmap）。浏览器只会在页面真的用到某个 face
+ *     负责的字符时才下载它：不用的样式、用不到的族、中文文本触发的 Latin 斜体都不会加载。
+ *   - src/generated/fonts.json：内容哈希后的 URL 清单，给下面的 preload 用。
  *
- * 1) Google Sans Flex / Encode Sans SC 走 Astro 的 Fonts API：
- *    构建时自托管、自动生成 @font-face 和 CSS 变量。
- *    JetBrains Mono 直接通过 Google Fonts CSS API 加载。
- *    InterVariable 则由 scripts/build-inter-fonts.mjs 从 rsms.me 下载完整变量字体并自托管。
+ * preload 只列「当前页面一定会用到」的两个西文正体：GSF（导航/标题）和 Inter（界面正文）。
+ * CatNotoSC 只在首页的中文分类按钮上用，所以只在首页（cat）preload。
+ * 中文思源黑体 / 宋体子集接近 500 KB，交给 CSS 按需发现，不 preload（首页用不到宋体就不下载）。
  *
- * GSF 的斜体面是单独一份烘焙产物（slnt 冻结 + ss01 并入 ccmp），见下面注释。
- *
- * 2) 中文两族（Noto Sans SC / Noto Serif SC）直接用 Google Fonts CSS API；
- *    Google 根据 unicode-range 选择所需的字体分片，字 CSS 与字体文件均由 Google 提供。
- *
- * ⚠️ preload 预算：全站图片 preload ≤1（当前 0 条，见 Layout 的说明）+ 字体 preload 3 条：
- *    Google Sans Flex（站名/大标题）、Encode Sans SC（导航/分类）、
- *    CatNotoSC（分类 chip 的中文子集）。
- *    JetBrains Mono 通过样式表正常加载；中文字体按 unicode-range 分片，
- *    preload 任何一片都是瞎猜，所以不 preload。
- * GSF 正体与斜体都使用 font-display: swap，确保字体加载期间标题仍有备用字体显示；
- * preload 用于尽早加载正体，减少随后切换到 GSF 的延迟。
- * ⚠️ preload 链接自带 crossorigin（同源也要写）：凭据模式不一致会重复下载一次。
+ * 重新生成：npm run fonts（改了文章/界面文案、出现新字符后跑一次；构建末尾的
+ * check-font-coverage 会在缺字时直接让构建失败，不会静默回退）。
  */
-import { Font } from 'astro:assets';
-// @ts-ignore Astro supplies this internal virtual module at build time without a TS declaration.
-import { componentDataByCssVariable } from 'virtual:astro:assets/fonts/internal';
-import interFonts from '../generated/inter-fonts.json';
-import gsfItalic from '../generated/gsf-italic.json';
+import fontsCssUrl from '../styles/fonts.generated.css?url';
+import fonts from '../generated/fonts.json';
 
 interface Props {
-  /** 只在需要最快出字的页面（正文布局）打开 */
+  /** 正文布局页：预加载当前页必用的西文正体 */
   preload?: boolean;
+  /** 首页中文分类按钮用到 CatNotoSC */
+  cat?: boolean;
 }
 
-const { preload = false } = Astro.props;
-const cjkGoogleFontsUrl =
-  'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&family=Noto+Serif+SC:wght@200..900&display=swap';
-const jetBrainsMonoGoogleFontsUrl =
-  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap';
-
-// ⚡️ Google Sans Flex 的斜体面。
-// GSF 没有 italic，只有 slnt 轴（-10..0）；只声明正体的话，`font-style: italic` 没有可选的
-// @font-face，浏览器就自己把正体倾斜（假斜体）。
-// 这里指向 scripts/rebuild-gsf-italic.mjs 烘焙好的那份：**slnt 已冻结进字体文件**，
-// 单层 a（ss01）已并入 ccmp（字体默认生效）。所以 CSS 只需要 font-style: italic：
-//   ⚠️ 不要在这里加 font-variation-settings:"slnt" -10 —— 它是作者级轴锁定，
-//      会把 wdth/opsz/wght 的 CSS 表现一起压住（实测斜体 + font-stretch 会失效）。
-//   ⚠️ 也不要加 font-feature-settings:"ss01" —— 已在字体里，加了反而让 canvas 与 CSS 不一致。
-// font-display: swap：这一面不 preload，加载期间先显示兜底斜体。
-// 族名带 Astro 生成的内容哈希，从 Fonts API 虚拟模块读取，保证与正体完全一致。
-const gsfFamily = /font-family:\s*"([^"]+)"/.exec(
-  componentDataByCssVariable.get('--font-google-sans-flex')?.css ?? ''
-)?.[1];
-const gsfItalicCss =
-  gsfFamily &&
-  `@font-face{` +
-    `font-family:"${gsfFamily}";` +
-    `src:url("${gsfItalic.url}") format("woff2");` +
-    `font-display:swap;` +
-    `unicode-range:${gsfItalic.unicodeRange};` +
-    `font-weight:1 1000;` +
-    `font-style:italic;` +
-    `}`;
+const { preload = false, cat = false } = Astro.props;
 ---
 
- <link rel="preconnect" href="https://fonts.googleapis.com" />
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
- <link rel="stylesheet" href={jetBrainsMonoGoogleFontsUrl} />
- <link rel="stylesheet" href={cjkGoogleFontsUrl} />
-
- <Font cssVariable="--font-google-sans-flex" preload={preload ? true : false} />
- <Font cssVariable="--font-encode-sans-sc" preload={preload ? [{ subset: 'latin' }] : false} />
+<link rel="stylesheet" href={fontsCssUrl} />
 
 {preload && (
-  <link rel="preload" href="/fonts/CatNotoSC-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <>
+    <link rel="preload" href={fonts.GoogleSansFlex} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fonts['InterVariable-normal']} as="font" type="font/woff2" crossorigin />
+  </>
 )}
-
-{gsfItalicCss && <style set:html={gsfItalicCss}></style>}
-
-<link rel="stylesheet" href={interFonts.href} />
+{preload && cat && (
+  <link rel="preload" href={fonts.CatNotoSC} as="font" type="font/woff2" crossorigin />
+)}

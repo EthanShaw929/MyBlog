@@ -7,9 +7,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "predev": "node scripts/build-fonts.mjs && node scripts/build-inter-fonts.mjs",
+    "predev": "node scripts/build-fonts.mjs",
     "build": "astro build && node scripts/check-font-coverage.mjs && node scripts/prepare-pagefind.mjs && node scripts/inline-scores.mjs",
-    "prebuild": "npm run sync:static -- --if-available && node scripts/ensure-browser.mjs && node scripts/build-fonts.mjs && node scripts/build-inter-fonts.mjs",
+    "prebuild": "npm run sync:static -- --if-available && node scripts/ensure-browser.mjs && node scripts/build-fonts.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "sync:static": "node scripts/sync-static.mjs",
@@ -17,7 +17,9 @@
     "new": "node scripts/new-post.mjs",
     "pub": "node scripts/publish.mjs",
     "pub:draft": "node scripts/publish-draft.mjs",
-    "check:fonts": "node scripts/check-font-coverage.mjs"
+    "check:fonts": "node scripts/check-font-coverage.mjs",
+    "fonts": "astro build && python scripts/build-fonts.py",
+    "fonts:check": "node scripts/check-font-coverage.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.2.0",

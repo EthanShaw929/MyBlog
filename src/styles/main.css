@@ -1,7 +1,6 @@
 /* 公共样式：设计令牌 / 导航 / 主题按钮 / 页脚 / Toast / Musical+Icons 字体。
    由 npm run sync:static 从 MyStatic 同步，排在站点样式之前，站点规则仍可覆盖。 */
 @import '../vendor/site.css';
-@import './source-serif-4.css';
 /* Bravura-Digits - **我们自己的**乐谱雕刻字形族（SMuFL 的 timeSig0–9，用于拍号/速度数字）。
    自建子集（码位见 scripts/build-bravura-font.mjs），文件只有几 KB。
    ⚠️⚠️ 故意**不叫 `Bravura`**：simple-notation 每次渲染都会往 SVG 里注入一个同名的 `@font-face`，
@@ -1029,7 +1028,7 @@ html[lang='zh-CN'] .typography-body i {
     align-items: center;
     justify-content: center;
     font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     text-transform: uppercase;
     color: var(--code-lang);
@@ -1078,7 +1077,7 @@ html[lang='zh-CN'] .typography-body i {
     
     /* 中文回落思源黑体（Noto Sans SC）：不写的话代码里的汉字会掉到系统默认等宽中文（Windows 上基本就是宋体） */
     font-family: 'JetBrains Mono', 'Fira Code', var(--font-inter), 'Noto Sans SC', monospace;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     line-height: 1.6;
     color: #e3e3e6;
     background-color: transparent;
@@ -1184,7 +1183,7 @@ html[lang='zh-CN'] .typography-body i {
     max-width: 100%;
     margin: 2.5rem 0;
     border-collapse: collapse;          /* 合并单线 */
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     line-height: 1.6;
     
     /* ⚡️ 修正：降低粗度，最上与最下两条主线调整为克制的 1.5px */
@@ -1323,7 +1322,7 @@ html[lang='zh-CN'] .typography-body i {
     margin: 0.5rem 0 0;
     padding: 0;
     border: 0;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     line-height: 1.45;
     color: var(--text-sub);
     font-style: normal;
@@ -1378,7 +1377,7 @@ html[lang='zh-CN'] .typography-body i {
     border-radius: 8px;
     background: var(--color-amber-bg);
     color: var(--color-amber);
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     line-height: 1.5;
 }
 
@@ -1522,7 +1521,7 @@ html[lang='zh-CN'] .typography-body i {
     margin-top: 4rem;                  
     padding-top: 1.5rem;
     border-top: 1px dashed var(--item-border); 
-    font-size: 0.88rem;                
+    font-size: 0.85rem;                
     color: var(--text-sub);            
 }
 
@@ -1541,7 +1540,7 @@ html[lang='en-US'] .typography-body .footnotes::before {
 }
 .typography-body .footnotes::before {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 600;
     font-family: var(--font-encode-sans-sc), var(--font-inter), 'Noto Sans SC', sans-serif;
     margin-bottom: 1.2rem;             /* 稍微拉开一点和下面列表的间距 */
@@ -1589,7 +1588,7 @@ html[lang='en-US'] .typography-body .footnotes::before {
 /* 1. ⌨️ 键盘按键（<kbd>）：做出拟真的实体键帽感 */
 .typography-body kbd {
     font-family: var(--font-google-sans-flex), 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: var(--text-main);
     background-color: var(--card-bg);   /* 联动全站卡片底色 */
@@ -1959,7 +1958,7 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
 }
 
 .post-nav-title {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: var(--text-main);
     line-height: 1.4;
@@ -2131,7 +2130,7 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
 .support-bubble .support-bubble-note {
     margin: 10px 0 0;
     color: var(--text-sub);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     line-height: 1.4;
 }
 
@@ -2458,7 +2457,7 @@ body.is-article-page footer {
 }
 
 .post-title-link h3 {
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     font-weight: 700;
     color: var(--text-main);
     line-height: 1.4;
@@ -2488,7 +2487,7 @@ body.is-article-page footer {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 14px;            /* 换行后的行间距 8px；组间横向间距 14px */
-    font-size: 0.875rem;
+    font-size: 0.9rem;
     font-weight: 450;
     color: var(--text-sub);
     line-height: 1;
@@ -2545,7 +2544,7 @@ html[lang='en-US'] .post-title-link {
     z-index: 1;
     display: inline;
     font-family: var(--font-encode-sans-sc), var(--font-inter), 'Noto Sans SC', sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 500;
     line-height: 1.2;
     color: var(--text-sub);
@@ -2764,7 +2763,7 @@ html[lang='en-US'] .post-title-link {
     width: 100%;
 }
 .article-credit {
-    font-size: 0.8125rem;      /* 比日期那几个 group 小一号（图标 1em 会跟着缩） */
+    font-size: 0.8rem;         /* 比日期那几个 group 小一号（图标 1em 会跟着缩） */
     margin-left: auto;
 }
 .article-credit.is-wrapped {
@@ -3279,33 +3278,6 @@ html[lang='zh-CN'] .cat-filter-btn {
     display: block;
 }
 
-/* --- 9. 页面切换平滑过渡（View Transitions API） --- */
-/* 同源页面跳转时启用平滑过渡（Chrome/Edge 126+ 支持；
-    Firefox/Safari 不支持时优雅降级为普通跳转，不影响功能） */
-@view-transition {
-    navigation: auto;
-}
-
-/* 新页面：淡入 */
-::view-transition-new(root) {
-    animation: vt-in 0.5s ease both;
-}
-
-@keyframes vt-out {
-    to { opacity: 0; }
-}
-
-@keyframes vt-in {
-    from { opacity: 0; }
-}
-
-/* 尊重系统「减少动态效果」偏好：关闭页面切换过渡 */
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-new(root) {
-        animation: none;
-    }
-}
-
 /* ==========================================================================
    🎼 简谱（simple-notation）：```jianpu 围栏 → 客户端渲染
    ========================================================================== */
@@ -3446,7 +3418,7 @@ html[lang='zh-CN'] .cat-filter-btn {
     padding: 0 !important;
     background: transparent;
     color: var(--text-sub);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     line-height: 1.5;
     overflow-x: auto;
 }
@@ -3534,7 +3506,7 @@ html[lang='zh-CN'] .cat-filter-btn {
     padding: 0 !important;
     background: transparent;
     color: var(--text-sub);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     line-height: 1.5;
     overflow-x: auto;
 }
@@ -3701,7 +3673,7 @@ html.hero-lock .page-hero.has-hero-image.is-hero-ready {
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-sub);
     padding: 0 10px;

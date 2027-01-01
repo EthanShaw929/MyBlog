@@ -1,4 +1,4 @@
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import sitemap from '@astrojs/sitemap';
@@ -1247,36 +1247,8 @@ export default defineConfig({
     '/posts': '/archives',
     '/en-US/posts': '/en-US/archives',
   },
-  // ⚡️ Google Sans Flex / Encode Sans SC 由 Astro Fonts API 在构建时从 Google Fonts 获取并自托管；
-  //    JetBrains Mono 通过 FontFaces 的 Google Fonts CSS API 直接加载。
-  //    InterVariable 则由 scripts/build-inter-fonts.mjs 从 rsms.me 下载并自托管。
-  //    Source Serif 4 不在这个列表里：它带 `size-adjust: 110%`（正文排版按这个调过），
-  //    Fonts API 没有暴露 size-adjust ⇒ 改为本地自托管（src/styles/fonts/，@font-face 在 source-serif-4.css）。
-  fonts: [
-    {
-      provider: fontProviders.google(),
-      name: 'Encode Sans SC',
-      cssVariable: '--font-encode-sans-sc',
-      weights: ['100 900'],
-      subsets: ['latin'],
-      fallbacks: [],
-      // 宽度轴：分类按钮的 font-stretch 靠它
-      options: { experimental: { variableAxis: { wdth: ['75', '125'] } } },
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Google Sans Flex',
-      cssVariable: '--font-google-sans-flex',
-      weights: ['1 1000'],
-      subsets: ['latin'],
-      fallbacks: [],
-      // swap keeps the fallback visible while GSF loads; preload reduces the time before the font swap.
-      display: 'swap',
-      // opsz 控制光学尺寸，wdth 用于首页标题宽度拟合，wght 支持最粗的站名标题。
-      options: { experimental: { variableAxis: { opsz: ['6', '144'], wdth: ['25', '151'] } } },
-    },
-    // 中文两族通过 FontFaces 中的 Google Fonts CSS API <link> 加载，以避免将大量 unicode-range 规则内联进页面。
-  ],
+  // ⚡️ 字体（GSF / Encode Sans SC / InterVariable / JetBrains Mono / Source Serif 4 / 思源黑体宋体）
+  //    全部由 scripts/build-fonts.py 按站点字符子集化并自托管，声明在 src/styles/fonts.generated.css。
   markdown: {
     remarkPlugins: [remarkFigure, remarkAttribution, remarkEmbed, remarkAbc, remarkJianpu, remarkScoreSwitch, remarkMusic, remarkMath, remarkPostLink], // ⚡️ 图片尺寸/图注 + 出处行 + 视频短代码 + ABC 五线谱 + 简谱 + 「紧贴的两种记谱法合成切换器」+ 音乐卡片 + 识别 $ $$ 语法 + 站内文章链接短代码 {{post …}}
     rehypePlugins: [rehypeKatex, rehypeSmartQuotesBody, rehypePunctFullWidth, rehypeLazyImages, rehypeWrapTables], // 正文图片默认懒加载；宽表格套横向滚动容器；独立题图由 Layout 提高优先级

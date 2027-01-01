@@ -106,7 +106,7 @@ body.is-posts-index .page-hero h1 *,
 
 .posts-row-title {
     min-width: 0;
-    font-size: 1.125rem;
+    font-size: 1.2rem;
     font-weight: 700;
     line-height: 1.45;
     font-family: var(--font-google-sans-flex), var(--font-inter), 'Noto Sans SC', sans-serif;
@@ -147,7 +147,7 @@ html[lang='en-US'] .posts-row-title {
 }
 
 body.is-posts-index .posts-row-cats .cat-tag {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
 }
 
 html[lang='en-US'] body.is-posts-index .posts-row-cats .cat-tag {

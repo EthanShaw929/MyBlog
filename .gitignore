@@ -40,13 +40,13 @@ src/pages/blog/en-US/drafts/
 public/katex/
 src/generated/katex.json
 
-# InterVariable 自托管产物（scripts/build-inter-fonts.mjs）
-public/fonts/inter/
-src/generated/inter-fonts.json
-
 # 字体重新生成时的中间文件
 .cache/
 
-# ⚠️ GSF 斜体**故意不忽略**：它是烘焙产物（slnt 冻结为 -10、ss01 并入 ccmp），
-#    CI 没有 python 无法现算 ⇒ public/fonts/gsf/ 与 src/generated/gsf-italic.json 必须提交。
-#    重新生成：node scripts/rebuild-gsf-italic.mjs
+# 注意：站点字体的子集产物（public/fonts/site/、src/styles/fonts.generated.css、
+# src/generated/fonts.json）**必须提交**：CI 没有 Python，构建期只做覆盖校验。
+# 重新生成：npm run fonts（需要本地 Python + fonttools + brotli）
+
+# Python 字体脚本缓存
+__pycache__/
+

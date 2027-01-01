@@ -42,7 +42,9 @@ const EMOJI_RANGES = [
   [0x1f1e6, 0x1f1ff], // 区域指示符（国旗）
   [0xe0020, 0xe007f], // tag 序列
 ];
-const IGNORE = new Set(['\n', '\r', '\t', ' ', '\u00a0', '\u200b', '\ufeff']);
+// ????? / ?????????U+2061?2064 ?? KaTeX ? Markdown ?????????????
+// C0 ?????minified JS ?????????????????
+const IGNORE = new Set(['\n', '\r', '\t', ' ', '\u00a0', '\u200b', '\ufeff', '\u2061', '\u2062', '\u2063', '\u2064']);
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -362,7 +364,7 @@ let emojiSkipped = 0;
 for (const [source, text] of Object.entries({ htmlText: sources.htmlText, jsStrings: sources.jsStrings, cssContent: sources.cssContent })) {
   for (const ch of text) {
     const cp = ch.codePointAt(0);
-    if (IGNORE.has(ch)) continue;
+    if (IGNORE.has(ch) || cp < 0x20 || cp === 0x7f) continue;
     if (isEmoji(cp)) { emojiSkipped++; continue; }
     checked++;
     if (!covered(cp)) {
@@ -409,6 +411,7 @@ if (missing.size > 0) {
   for (const [cp, rec] of list) {
     console.log(`   U+${cp.toString(16).toUpperCase().padStart(4, '0')} ${JSON.stringify(rec.ch)} ×${rec.count} ← ${[...rec.sources].join(', ')}`);
   }
+  console.log('\n????? `npm run fonts`??? Python + fonttools + brotli????????????? `npm run build`?');
 } else {
   console.log(`\n✓ ${checked} 个文本字符全部命中，缺字数 0`);
 }

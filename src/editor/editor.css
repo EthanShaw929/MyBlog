@@ -111,7 +111,7 @@
 	width: 100%;
 	max-width: 620px;
 	padding: 5px 10px;
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-main);
 	background: var(--card-bg);
@@ -139,7 +139,7 @@
 	/* ⚠️ 这里**不要**写 font-family：它旁边那几枚按钮（新建 / 源码 / 保存…）都是继承 body 的
 	   Inter Var，只有它曾经套了 --ed-font-ui（Encode Sans SC，那是**只给 chips 用**的，
 	   见文件开头那段约定）⇒ 一排控件里就它一个长相不一样。 */
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-main);
 	background: var(--card-bg);
@@ -212,7 +212,7 @@
 
 .editor-post-menu .pm-filter > label {
 	flex: 0 0 auto;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 700;
 	color: var(--text-sub);
 }
@@ -269,7 +269,7 @@
 	width: 100%;
 	min-width: 0;
 	padding: 6px 10px 4px;
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-main);
 	text-align: left;
@@ -318,7 +318,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-sub);
 	white-space: nowrap;
@@ -429,7 +429,7 @@ html[data-theme='dark'] .theme-switch .icon-moon { display: inline-flex; }
 	align-items: center;
 	gap: 10px;
 	padding: 8px 12px;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 700;
 	color: var(--text-sub);
 	background: rgba(127, 127, 127, 0.07);
@@ -456,7 +456,7 @@ html[data-theme='dark'] .theme-switch .icon-moon { display: inline-flex; }
 .editor-hint {
 	flex: 1 1 auto;
 	font-weight: 500;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	color: var(--text-sub);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -471,7 +471,7 @@ html[data-theme='dark'] .theme-switch .icon-moon { display: inline-flex; }
 	padding: 12px 14px;
 	overflow: auto;
 	font-family: var(--ed-font-mono);
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	line-height: 1.6;
 	white-space: pre-wrap;
 	word-break: break-word;
@@ -654,7 +654,7 @@ html[data-theme='dark'] .theme-switch .icon-moon { display: inline-flex; }
 
 .report-list li {
 	margin-bottom: 14px;
-	font-size: 0.86rem;
+	font-size: 0.85rem;
 	line-height: 1.6;
 }
 
@@ -662,7 +662,7 @@ html[data-theme='dark'] .theme-switch .icon-moon { display: inline-flex; }
 	margin-top: 4px;
 	padding: 6px 10px;
 	font-family: var(--ed-font-mono);
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	background: var(--bg-light);
 	border-radius: 6px;
 	white-space: pre-wrap;
@@ -687,7 +687,7 @@ html[data-theme='dark'] .theme-switch .icon-moon { display: inline-flex; }
 	content: '源码块 · 编辑器不改写';
 	display: block;
 	margin-bottom: 6px;
-	font-size: 0.68rem;
+	font-size: 0.7rem;
 	font-weight: 700;
 	color: var(--text-sub);
 }
@@ -710,7 +710,7 @@ html[data-theme='dark'] .theme-switch .icon-moon { display: inline-flex; }
 	border-radius: 0;
 	box-shadow: none;
 	font-family: var(--ed-font-mono); /* = 站点代码块那套字体 */
-	font-size: 0.92rem;
+	font-size: 0.9rem;
 	line-height: 1.6;
 	white-space: pre-wrap;
 	word-break: break-word;
@@ -864,7 +864,7 @@ html.is-card-dragging { user-select: none; }
 .md-input,
 .md-lines {
 	font-family: var(--ed-font-mono);
-	font-size: 0.92rem;
+	font-size: 0.9rem;
 	line-height: 1.6;
 	tab-size: 4;
 	white-space: pre-wrap;
@@ -935,7 +935,7 @@ html.is-card-dragging { user-select: none; }
 
 .md-cell-label {
 	flex: 0 0 70px;
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	font-weight: 600;
 	color: var(--text-sub);
 	text-align: right;
@@ -953,7 +953,7 @@ html.is-card-dragging { user-select: none; }
 	   固定 84px 时文字只占 23px，剩下那截空白就白挂在那儿，看着像输入框被推到右边去了。
 	   宽度跟着文字走（nowrap + 不伸缩），同一张卡片里的标签又都同长，输入框自然还是对齐的。 */
 	flex: 0 0 auto;
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	font-weight: 600;
 	color: var(--text-sub);
 	white-space: nowrap;
@@ -965,7 +965,7 @@ html.is-card-dragging { user-select: none; }
 .md-field-input {
 	min-width: 0;
 	padding: 3px 8px;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	color: var(--text-main);
 	background: var(--bg-light);
 	border: 1px solid var(--item-border);
@@ -992,7 +992,7 @@ html.is-card-dragging { user-select: none; }
 	   内容盒也不再比行盒多出 2.4px 余量 ⇒ 那行字是真居中，不是偏上 1.2px。 */
 	min-height: 0;
 	padding: 1.8px 24px 1.8px 8px;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	/* ⚠️ 字重和行高都要跟旁边的输入框一致（400 / normal）：共享块那边给的是 500 + 继承行高，
 	   收起态会比输入框高 5px（实测 28 vs 23）。 */
 	font-weight: 400;
@@ -1005,7 +1005,7 @@ html.is-card-dragging { user-select: none; }
 .md-field-key {
 	flex: 0 0 92px;
 	font-family: var(--ed-font-mono);
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	color: var(--text-sub);
 }
 
@@ -1052,7 +1052,7 @@ html.is-card-dragging { user-select: none; }
 	align-items: center;
 	justify-content: center;
 	padding: 0 6px;
-	font-size: 0.68rem;
+	font-size: 0.7rem;
 	color: var(--text-sub);
 	text-align: center;
 	background: var(--bg-light);
@@ -1206,7 +1206,7 @@ html.is-card-dragging { user-select: none; }
 	width: 100%;
 	min-width: 0;
 	padding: 1px 4px;
-	font-size: 0.68rem;
+	font-size: 0.7rem;
 	font-weight: 600;
 	color: var(--text-sub);
 	background: transparent;
@@ -1233,7 +1233,7 @@ html.is-card-dragging { user-select: none; }
 /* 次按钮 = 站点 tag 小框语言（6px 圆角 + 描边 + 副文本色） */
 .editor-btn {
 	padding: 4px 12px;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 600;
 	color: var(--text-sub);
 	background: transparent;
@@ -1306,7 +1306,7 @@ html.is-card-dragging { user-select: none; }
 
 .editor-linkish {
 	padding: 0;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 600;
 	color: var(--primary-blue);
 	background: none;
@@ -1325,7 +1325,7 @@ html.is-card-dragging { user-select: none; }
 	z-index: 60;
 	max-width: min(560px, 90vw);
 	padding: 10px 22px;
-	font-size: 0.86rem;
+	font-size: 0.85rem;
 	font-weight: 500;
 	color: var(--text-main);
 	background: var(--card-bg);
@@ -1375,7 +1375,7 @@ html.is-card-dragging { user-select: none; }
 
 .fm-row > label:first-child {
 	flex: 0 0 56px;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 700;
 	color: var(--text-sub);
 }
@@ -1485,7 +1485,7 @@ html.is-card-dragging { user-select: none; }
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-sub);
 	white-space: nowrap;
@@ -1527,7 +1527,7 @@ html.is-card-dragging { user-select: none; }
 /* 小标题：宽屏下就是原来那四个 <label>（56px 列，0.74rem/700/副文本色） */
 .fm-meta-label {
 	flex: 0 0 56px;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 700;
 	color: var(--text-sub);
 }
@@ -1565,7 +1565,7 @@ html.is-card-dragging { user-select: none; }
 	   ⚠️ 收起态显示的就是 chip 上那串字，两边字体不一致的话，同一个词在收起/展开两种状态下长得不一样。
 	   另外 <button> 的 UA 字体不继承（font: inherit 只管住 font 简写的几个子属性）。 */
 	font-family: var(--ed-font-ui);
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-main);
 	background: var(--card-bg);
@@ -1649,7 +1649,7 @@ html.is-card-dragging { user-select: none; }
 	display: inline-block;
 	padding: 3px 7px;
 	font-family: var(--ed-font-ui);
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	line-height: 1.2;
 	color: var(--text-sub);
@@ -1769,7 +1769,7 @@ html.is-card-dragging { user-select: none; }
 	min-height: 28px;
 	/* 内边距写 0：图标 15 + 描边 2 = 17，正方形全靠上面那两个 min-* 撑着（flex 居中，图标正好在正中） */
 	padding: 0;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-sub);
 	background: transparent;
@@ -1999,7 +1999,7 @@ body .editor-prose h6 {
 	.md-table-align select option {
 		padding: 6px 10px 4px;
 		border-radius: 6px;
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		font-weight: 500;
 		color: var(--text-main);
 		background: transparent;
@@ -2039,7 +2039,7 @@ body .editor-prose h6 {
 		display: grid;
 		grid-template-columns: auto 1fr 1fr;
 		padding: 6px 6px 2px;
-		font-size: 0.68rem;
+		font-size: 0.7rem;
 		font-weight: 700;
 		letter-spacing: 0.02em;
 		color: var(--text-sub);
@@ -2187,7 +2187,7 @@ body .editor-prose h6 {
 	   min-height 拦不住它 ⇒ 按钮会变成 30。写死高度后行盒溢出 0.4px，flex 居中自己会把差值平分掉。 */
 	box-sizing: border-box;
 	height: 29.6px;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	/* ⚠️ 这里**故意不写 color**：让它跟其它工具条按钮一样拿 `.editor-toolbar button` 的
 	   `--text-sub`（静止浅灰）+ `:hover` 的主色。一旦在这里写死颜色，两个规则优先级会打平，
@@ -2291,7 +2291,7 @@ body .editor-prose h6 {
 	   贴太紧看着像被框住了（原来只给了 4）。跟菜单自身的 4px 内边距加起来才是离菜单边缘的距离。 */
 	padding: 4px 10px;
 	font: inherit;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-main);
 	text-align: left;
@@ -2377,14 +2377,14 @@ body .editor-prose h6 {
 
 .editor-modal-title {
 	margin: 0 0 6px;
-	font-size: 0.92rem;
+	font-size: 0.9rem;
 	font-weight: 600;
 	color: var(--text-main);
 }
 
 .editor-modal-text {
 	margin: 0;
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	line-height: 1.62;
 	color: var(--text-sub);
 }
@@ -2395,7 +2395,7 @@ body .editor-prose h6 {
 	margin-top: 12px;
 	padding: 6px 9px;
 	font: inherit;
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	color: var(--text-main);
 	background: var(--card-bg);
 	border: 1px solid var(--item-border);
@@ -2417,7 +2417,7 @@ body .editor-prose h6 {
 .editor-modal-btns > button {
 	padding: 5px 14px;
 	font: inherit;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-sub);
 	background: transparent;
@@ -2461,7 +2461,7 @@ body .editor-prose h6 {
 
 .tr-target {
 	margin: 0;
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	line-height: 1.5;
 	color: var(--text-sub);
 	word-break: break-all;
@@ -2474,7 +2474,7 @@ body .editor-prose h6 {
 	padding: 10px 12px;
 	overflow: auto;
 	font-family: var(--ed-font-mono);
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	line-height: 1.62;
 	white-space: pre-wrap;
 	word-break: break-word;
@@ -2509,7 +2509,7 @@ body .editor-prose h6 {
 .np-key {
 	flex: 0 0 78px;
 	padding-top: 4px;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 700;
 	color: var(--text-sub);
 }
@@ -2583,7 +2583,7 @@ body .editor-prose h6 {
 	justify-content: space-between;
 	gap: 10px;
 	padding: 7px 10px 6px;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 600;
 	color: var(--text-sub);
 	border-bottom: 1px solid var(--item-border);
@@ -2594,7 +2594,7 @@ body .editor-prose h6 {
 	padding: 10px 12px;
 	overflow: auto;
 	font-family: var(--ed-font-mono);
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	line-height: 1.65;
 	color: var(--text-main);
 	white-space: pre-wrap;
@@ -2691,7 +2691,7 @@ body .editor-prose h6 {
 
 .editor-linkpop-row > label {
 	flex: 0 0 auto;
-	font-size: 0.74rem;
+	font-size: 0.8rem;
 	font-weight: 500;
 	color: var(--text-sub);
 }
@@ -2701,7 +2701,7 @@ body .editor-prose h6 {
 	min-width: 0;
 	padding: 4px 8px;
 	font: inherit;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	color: var(--text-main);
 	background: var(--bg-light);
 	border: 1px solid var(--item-border);
@@ -2797,7 +2797,7 @@ button.pl-item.is-active {
 .pl-num {
 	flex: 0 0 auto;
 	min-width: 2.4em;
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	font-weight: 600;
 	color: var(--text-sub);
 	font-variant-numeric: tabular-nums;
@@ -2819,7 +2819,7 @@ button.pl-item.is-active .pl-num {
 
 .pl-empty {
 	padding: 12px 8px;
-	font-size: 0.78rem;
+	font-size: 0.8rem;
 	color: var(--text-sub);
 	text-align: center;
 }
