@@ -26,8 +26,15 @@ warning: []
 
 所以我们选用了制作极其精良的**思源**系列字体作为中文主字体，**Inter**为英文主字体。同时，大家可以看到，在博客页面的主页、文章页、搜索页等页面上方会有一个冲击力极强的大标题，是用的可变字体**Google Sans Flex**，宽度、字重都可变，那个标题是可以根据设备的显示宽度自动调整的哦~
 
-![](./images/2026-11-22-variable-font.gif)
-*动图：宽度可变的标题*
+<svg class="vf-demo" viewBox="83 40 908 122" width="908" height="122" role="img" aria-label="Ethan’s Blog 大标题：宽度轴从宽到窄、再从窄到宽的矢量演示">
+<defs>
+<linearGradient id="vf-demo-grad" x1="0" y1="0" x2="1" y2="1">
+<stop class="vf-demo-stop-a" offset="0%"/>
+<stop class="vf-demo-stop-b" offset="100%"/>
+</linearGradient>
+</defs>
+<text class="vf-demo-text" x="537" y="101" fill="url(#vf-demo-grad)">Ethan’s Blog</text>
+</svg>
 
 更多字体信息，参见[Info页面](https://www.ethan929.com/info)。
 

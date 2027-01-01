@@ -27,8 +27,15 @@ Which is better is for everyone to judge for themselves.
 
 So we picked the exquisitely crafted **Noto CJK** *(aka **Source Han**)* family as the primary Chinese font, and **Inter** as the primary English font. Also, as you can see, at the top of the homepage, article pages, search page, and other pages of the blog there's a super punchy big headline, which uses the variable font **Google Sans Flex**—width and weight are both variable, and that headline automatically adjusts to your device's display width~
 
-![](../../2026-11-22-little-touches-in-the-site/images/2026-11-22-variable-font.gif)
-*GIF: the width-variable headline*
+<svg class="vf-demo" viewBox="83 40 908 122" width="908" height="122" role="img" aria-label="The Ethan’s Blog headline: a vector demo of the width axis going from wide to narrow, then back to wide">
+<defs>
+<linearGradient id="vf-demo-grad" x1="0" y1="0" x2="1" y2="1">
+<stop class="vf-demo-stop-a" offset="0%"/>
+<stop class="vf-demo-stop-b" offset="100%"/>
+</linearGradient>
+</defs>
+<text class="vf-demo-text" x="537" y="101" fill="url(#vf-demo-grad)">Ethan’s Blog</text>
+</svg>
 
 For more font info, see the [Info page](https://www.ethan929.com/info).
 

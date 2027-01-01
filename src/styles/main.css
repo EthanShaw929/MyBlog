@@ -1308,6 +1308,101 @@ html[lang='zh-CN'] .typography-body i {
 .typography-body img.img-sm { width: 40%; }
 .typography-body img.img-md { width: 65%; }
 
+/* 🅰️ 可变字体标题演示（文章内联 SVG，替代原来的 GIF）：
+   直接用页面当前加载的 Google Sans Flex 实体文字，只演示宽度轴（150% ↔ 25%）：
+   从宽到窄、停一下，再从窄回到宽。不加卡片/阴影/图注，矢量任意 DPR 都清晰。 */
+.vf-demo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    /* 把整块 SVG 提成独立合成层：字形改宽度时走 GPU 光栅化、并改用灰度抗锯齿，
+       避免 Windows ClearType 每帧重排子像素造成的卡顿/轻微闪烁。 */
+    transform: translateZ(0);
+    will-change: transform;
+}
+.vf-demo-stop-a { stop-color: var(--primary-blue); }
+.vf-demo-stop-b { stop-color: var(--primary-purple); }
+.vf-demo-text {
+    font-family: var(--font-google-sans-flex), var(--font-inter), 'Noto Sans SC', sans-serif;
+    font-weight: 1000;
+    font-size: 89.05px;
+    font-optical-sizing: auto;
+    /* 关闭字形 hinting 取整：慢速段每帧宽度只变零点几像素，不做网格吸附才不会一顿一顿 */
+    text-rendering: geometricPrecision;
+    text-anchor: middle;
+    dominant-baseline: central;
+    user-select: none;
+    font-stretch: 150%;
+    /* 这里必须 linear：缓动已经按「文字实际宽度」算进下面的关键帧里了。
+       原因：字体的 wdth 轴不是等比例改宽的——150%→100% 每 1% 宽度轴约变 7px，
+       100%→25% 每 1% 只变约 1.6px（在 100% 处斜率突变 4 倍多）。直接给 font-stretch
+       套 ease / ease-in-out，前半段宽度骤降、后半段几乎不动，看起来就是突然减速。
+       下面用同一条 cubic-bezier(0.42, 0.05, 0.58, 0.95) 的宽度进度（全程只有一个速度峰）
+       反推出整段行程里各时间点的宽度轴数值，再线性插值：首帧约 0.5px/帧、峰值约 6.5px/帧、
+       末帧平滑降到约 0.3px/帧再停住，途中不会像分段缓动那样在 100% 处“停一下再走”。 */
+    animation: vf-demo-title 7s linear infinite;
+}
+@keyframes vf-demo-title {
+    0%, 14% { font-stretch: 150%; }
+    15.17% { font-stretch: 149.47%; }
+    16.33% { font-stretch: 148.52%; }
+    17.5% { font-stretch: 147.15%; }
+    18.67% { font-stretch: 145.33%; }
+    19.83% { font-stretch: 143.06%; }
+    21% { font-stretch: 140.33%; }
+    22.17% { font-stretch: 137.15%; }
+    23.33% { font-stretch: 133.57%; }
+    24.5% { font-stretch: 129.61%; }
+    25.67% { font-stretch: 125.36%; }
+    26.83% { font-stretch: 120.89%; }
+    28% { font-stretch: 116.31%; }
+    29.17% { font-stretch: 111.73%; }
+    30.33% { font-stretch: 107.26%; }
+    31.5% { font-stretch: 103%; }
+    32.38% { font-stretch: 100%; }
+    32.67% { font-stretch: 95.89%; }
+    33.83% { font-stretch: 80.42%; }
+    35% { font-stretch: 66.73%; }
+    36.17% { font-stretch: 54.95%; }
+    37.33% { font-stretch: 45.14%; }
+    38.5% { font-stretch: 37.29%; }
+    39.67% { font-stretch: 31.37%; }
+    40.83% { font-stretch: 27.3%; }
+    42%, 58% { font-stretch: 25%; }
+    59.17% { font-stretch: 27.3%; }
+    60.33% { font-stretch: 31.37%; }
+    61.5% { font-stretch: 37.29%; }
+    62.67% { font-stretch: 45.14%; }
+    63.83% { font-stretch: 54.95%; }
+    65% { font-stretch: 66.73%; }
+    66.17% { font-stretch: 80.42%; }
+    67.33% { font-stretch: 95.89%; }
+    67.62% { font-stretch: 100%; }
+    68.5% { font-stretch: 103%; }
+    69.67% { font-stretch: 107.26%; }
+    70.83% { font-stretch: 111.73%; }
+    72% { font-stretch: 116.31%; }
+    73.17% { font-stretch: 120.89%; }
+    74.33% { font-stretch: 125.36%; }
+    75.5% { font-stretch: 129.61%; }
+    76.67% { font-stretch: 133.57%; }
+    77.83% { font-stretch: 137.15%; }
+    79% { font-stretch: 140.33%; }
+    80.17% { font-stretch: 143.06%; }
+    81.33% { font-stretch: 145.33%; }
+    82.5% { font-stretch: 147.15%; }
+    83.67% { font-stretch: 148.52%; }
+    84.83% { font-stretch: 149.47%; }
+    86%, 100% { font-stretch: 150%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .vf-demo-text {
+        animation: none;
+        font-stretch: 150%;
+    }
+}
+
 /* 5. 📎 出处行：整段以 `——` 开头的段落（引用出处 / 图注来源）。
    由 astro.config.mjs 的 remarkAttribution 打类，只在两种上下文生效：
    引用块末段（<footer class="attribution">，右对齐）、紧跟图片/图注的段落（居中）。
