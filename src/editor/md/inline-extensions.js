@@ -23,7 +23,7 @@ import { INLINE_CODE_MASK, scanInlineMath } from './inline-math.js';
  *     而 ProseMirror 不允许**同一种 mark** 在一个 text node 上出现两次
  *     （会抛 RangeError: Invalid collection of marks）。
  *     所以嵌套标签（ruby 套 rt）必须把内层单独做成另一种 mark，见下面 RT_TAGS。 */
-export const RICH_TAGS = ['mark', 'sup', 'sub', 'kbd', 'ruby'];
+export const RICH_TAGS = ['mark', 'sup', 'sub', 'kbd', 'ruby', 'icons'];
 
 /** 嵌套在 ruby 里的那两种：rt = 注音，rp = 不支持 ruby 时的兼容括号
  *  ⚠️ 必须是**另一种 mark**（htmlInlineRt），不能并进 RICH_TAGS：理由同上。

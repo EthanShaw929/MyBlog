@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
 import { formatDate, formatTime, getPostUrl, type Lang } from '../lib/posts';
 
 const LANG: Lang = 'zh';
@@ -33,23 +34,11 @@ const cards = await Promise.all(
                 <article class="rant-card">
                     <div class="date rant-card-meta">
                         <span class="date-group">
-                            <svg class="date-icon" viewBox="0 0 48 48" aria-hidden="true">
-                                <path d="M5 19H43V40C43 41.1046 42.1046 42 41 42H7C5.89543 42 5 41.1046 5 40V19Z"/>
-                                <path d="M5 9C5 7.89543 5.89543 7 7 7H41C42.1046 7 43 7.89543 43 9V19H5V9Z"/>
-                                <path d="M16 4V12"/>
-                                <path d="M32 4V12"/>
-                                <path d="M28 34H34"/>
-                                <path d="M14 34H20"/>
-                                <path d="M28 26H34"/>
-                                <path d="M14 26H20"/>
-                            </svg> <Fragment set:html={card.date} />
+                            <Icon name="calendar-days" class="date-icon" /> <Fragment set:html={card.date} />
                         </span>
                         {card.time && (
                             <span class="date-group">
-                                <svg class="date-icon time-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                                    <path d="M24 44C35.0457 44 44 35.0457 44 24C44 12.9543 35.0457 4 24 4C12.9543 4 4 12.9543 4 24C4 35.0457 12.9543 44 24 44Z" fill="none" stroke-linejoin="round"/>
-                                    <path d="M24.0084 12.0001L24.0072 24.0089L32.4866 32.4883" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg> <Fragment set:html={card.time} />
+                                <Icon name="clock" class="date-icon time-icon" /> <Fragment set:html={card.time} />
                             </span>
                         )}
                         {card.ai && (
@@ -60,7 +49,7 @@ const cards = await Promise.all(
                     </div>
                     <div class="rant-card-source">
                         <a class="rant-card-source-btn" href={card.url} aria-label="查看原文">
-                            <svg viewBox="0 0 48 48"><path d="M39 4H11C9.89543 4 9 4.89543 9 6V42C9 43.1046 9.89543 44 11 44H39C40.1046 44 41 43.1046 41 42V6C41 4.89543 40.1046 4 39 4Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 30L31 30" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 36H24" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="12" width="14" height="10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <Icon name="file-text" />
                         </a>
                     </div>
                     <div class="rant-card-body" set:html={card.html} />

@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CategoryIcon from '../components/CategoryIcon.astro';
 import '../styles/archives.css';
-import { categoryNamesZh, toCatArray } from '../config/categories';
-import { formatDate, getPostUrl, renderTitleHtml, type Lang } from '../lib/posts';
+import { toCatArray } from '../config/categories';
+import { formatDate, formatTime, getPostUrl, renderTitleHtml, type Lang } from '../lib/posts';
 
 const LANG: Lang = 'zh';
 // 只收成篇的：吐槽住在 blog/rants/ 下，走 /ramblings 那条线
@@ -12,17 +13,33 @@ const posts = (Object.values(markdownFiles) as any[])
     .filter((p: any) => !p.url.startsWith('/blog/en-US/') && !p.url.includes('/rants/') && !p.url.includes('/drafts/') && !p.frontmatter?.draft)
     .sort((a: any, b: any) => new Date(b.frontmatter?.date || 0).getTime() - new Date(a.frontmatter?.date || 0).getTime());
 
-// 按年分组（年份倒序，年内也倒序）：直接读日期字符串，免得时区把跨年那几篇挪到隔壁
-const years: { year: string; posts: any[] }[] = [];
+const MONTH_NAMES_ZH = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+
+// 按年 → 月分组（年份、月份都倒序）：直接读日期字符串，免得时区把跨年那几篇挪到隔壁
+type MonthGroup = { key: string; label: string; posts: any[] };
+type YearGroup = { year: string; months: MonthGroup[] };
+const years: YearGroup[] = [];
 for (const post of posts) {
-    const year = String(post.frontmatter?.date || '').slice(0, 4) || '——';
-    if (years.length === 0 || years[years.length - 1].year !== year) {
-        years.push({ year, posts: [] });
+    const raw = String(post.frontmatter?.date || '');
+    const year = raw.slice(0, 4) || '——';
+    const month = raw.slice(5, 7);
+    const monthIndex = Number(month) - 1;
+    const label = monthIndex >= 0 && monthIndex < 12 ? `${MONTH_NAMES_ZH[monthIndex]}月` : '未注明月份';
+
+    let yearGroup = years[years.length - 1];
+    if (!yearGroup || yearGroup.year !== year) {
+        yearGroup = { year, months: [] };
+        years.push(yearGroup);
     }
-    years[years.length - 1].posts.push(post);
+    let monthGroup = yearGroup.months[yearGroup.months.length - 1];
+    if (!monthGroup || monthGroup.key !== month) {
+        monthGroup = { key: month || '00', label, posts: [] };
+        yearGroup.months.push(monthGroup);
+    }
+    monthGroup.posts.push(post);
 }
 
-// 年份已经挂在分组标题上，行内日期就不再重复
+// 年份、月份已经挂在分组标题上，行内日期就不再重复
 function monthDay(dateStr: string) {
     const full = formatDate(dateStr, LANG);
     const stripped = full.replace(/^\d{4}年/, '');
@@ -30,17 +47,26 @@ function monthDay(dateStr: string) {
 }
 
 let articleIndex = posts.length;
-const rows = years.map((group) => ({
-    year: group.year,
-    posts: group.posts.map((post: any) => ({
-        index: articleIndex--,
-        url: getPostUrl(post, LANG),
-        iso: String(post.frontmatter?.date || ''),
-        date: monthDay(post.frontmatter?.date || ''),
-        cats: toCatArray(post.frontmatter?.category),
-        title: renderTitleHtml(post.frontmatter?.title || '未命名文章'),
-    })),
-}));
+const rows = years.map((yearGroup) => {
+    const months = yearGroup.months.map((monthGroup) => ({
+        key: monthGroup.key,
+        label: monthGroup.label,
+        posts: monthGroup.posts.map((post: any) => ({
+            index: articleIndex--,
+            url: getPostUrl(post, LANG),
+            iso: String(post.frontmatter?.date || ''),
+            date: monthDay(post.frontmatter?.date || ''),
+            time: formatTime(post.frontmatter?.date || '', LANG),
+            cat: toCatArray(post.frontmatter?.category)[0] || '',
+            title: renderTitleHtml(post.frontmatter?.title || '未命名文章'),
+        })),
+    }));
+    return {
+        year: yearGroup.year,
+        count: months.reduce((n, m) => n + m.posts.length, 0),
+        months,
+    };
+});
 ---
 
 <Layout
@@ -53,24 +79,31 @@ const rows = years.map((group) => ({
             <section class="posts-year">
                 <h2 class="posts-year-title" id={String(group.year)}>
                     <span class="posts-year-label">{group.year}</span>
-                    <sup class="posts-year-count" aria-label={`${group.posts.length} 篇文章`}>{group.posts.length}</sup>
+                    <sup class="posts-year-count" aria-label={`${group.count} 篇文章`}>{group.count}</sup>
                 </h2>
-                <ul class="posts-rows">
-                    {group.posts.map((post: any) => (
-                        <li>
-                            <a class="posts-row" href={post.url}>
-                                <span class="posts-row-cats">
-                                    {post.cats.map((cat: string) => (
-                                        <span class={`tag cat-tag cat-${cat}`}>{categoryNamesZh[cat] || cat}</span>
-                                    ))}
-                                </span>
-                                <time class="posts-row-date" datetime={post.iso}>{post.date}</time>
-                                <span class="posts-row-title" set:html={post.title}></span>
-                                <span class="posts-row-index" aria-label={`第 ${post.index} 篇文章`}>#{post.index}</span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
+                {group.months.map((month) => (
+                    <section class="posts-month">
+                        <h3 class="posts-month-title" id={`${group.year}-${month.key}`}>
+                            <span class="posts-month-label">{month.label}</span>
+                            <sup class="posts-month-count" aria-label={`${month.posts.length} 篇文章`}>{month.posts.length}</sup>
+                        </h3>
+                        <ul class="posts-rows">
+                            {month.posts.map((post: any) => (
+                                <li>
+                                    <a class={`posts-row${post.cat ? ` posts-row--${post.cat}` : ''}`} href={post.url}>
+                                        <span class="posts-row-title" set:html={post.title}></span>
+                                        <span class="posts-row-meta">
+                                            <span class="posts-row-index" aria-label={`第 ${post.index} 篇文章`}>#{post.index}</span>
+                                            <span class="posts-row-meta-sep" aria-hidden="true">·</span>
+                                            <time class="posts-row-date" datetime={post.iso}>{post.date}{post.time && ` ${post.time}`}</time>
+                                        </span>
+                                        <CategoryIcon cat={post.cat} class="posts-row-icon" />
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
             </section>
         ))}
         {rows.length === 0 && <p class="posts-empty">还没有文章。</p>}

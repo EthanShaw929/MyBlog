@@ -37,6 +37,12 @@ const INLINE_TAG_RE = /<\/?[a-zA-Z][\w-]*(?:\s[^<>]*)?\/?>/g;
 const TEXT_STYLE_TAG_RE = /<span\s+class=["']text-style-([\w-]+)["']\s*>|<\/span\s*>/gi;
 /** 独占一行、以文字样式 span 开头的行不算「HTML 块」⇒ 交给 markdown 流程（否则编辑器里只会显示成原始 HTML 卡片） */
 const TEXT_STYLE_LINE_RE = /^<span\s+class=["']text-style-[\w-]+["']\s*>/i;
+/** 独占一行、以 <icons> 开头的行同理：它要走行内富文本变成真正的 <icons>，而不是原始 HTML 卡片 */
+const ICONS_LINE_RE = /^<icons(?:\s[^>]*)?>/i;
+/** 编辑器文本里被 tiptap-markdown 转义成 &lt;icons&gt; / &lt;/icons&gt; 的标签，存盘前还原成真标签 */
+const ESCAPED_ICONS_TAG_RE = /&lt;(\/?icons)(\s[^]*?)?&gt;/gi;
+const restoreIconsTags = (text) =>
+	text.replace(ESCAPED_ICONS_TAG_RE, (_, name, attrs = '') => `<${name}${attrs}>`);
 /**
  * 本次 loadBody 保护起来的片段（dumpBody 时还原）。每项都带 raw = 原文：
  *   · raw       —— 整个片段原样吐回（未知标签、认不出的东西）
@@ -243,7 +249,7 @@ export function splitBody(body) {
 		}
 
 		// 文字样式 span 开头的行不是 HTML 块：要交给 markdown 流程变成 textStyle 真格式（见 TEXT_STYLE_LINE_RE）
-		if (HTML_BLOCK_RE.test(line.trim()) && !TEXT_STYLE_LINE_RE.test(line.trim())) {
+		if (HTML_BLOCK_RE.test(line.trim()) && !TEXT_STYLE_LINE_RE.test(line.trim()) && !ICONS_LINE_RE.test(line.trim())) {
 			flush();
 			const block = [];
 			for (; i < lines.length; i++) {
@@ -410,7 +416,11 @@ function mapOutsideRaw(text, transform) {
 /** 编辑器 → 正文 */
 export function dumpBody(editor) {
 	const md = editor.storage.markdown.getMarkdown();
-	return restoreInline(mapOutsideRaw(md, repairInlineMathForSave))
+	return restoreInline(
+		mapOutsideRaw(md, (seg) =>
+			mapOutsideInlineCode(repairInlineMathForSave(seg), restoreIconsTags)
+		)
+	)
 		// 序列化器把硬换行写成行尾 `\`，本站正文习惯是两个空格 ⇒ 改回两个空格
 		.replace(/\\\n/g, '  \n');
 }

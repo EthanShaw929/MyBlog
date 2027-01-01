@@ -1,6 +1,8 @@
 /* ==========================================================================
-   📄 Archives：按年份分组的文章列表
-   分类、日期、标题和序号共用 subgrid，窄屏时将标题和序号换到第二行。
+   📄 Archives：按年 → 月分组的文章列表
+   年标题 > 月标题（字号略小、同样上标文章数）> 文章标题 > 「#序号 · 日期 时间」。
+   桌面端双列：左列月份标题、右列文章；手机端月份标题在上、文章在下。
+   保留原站字体、配色与悬停样式；月份之间不加分割线。
    ========================================================================== */
 .posts-index {
     margin: 1rem 0 3rem;
@@ -18,22 +20,52 @@ body.is-posts-index .page-hero section.hero-content {
 }
 
 .posts-year + .posts-year {
-    margin-top: 2.2rem;
+    margin-top: 2.4rem;
 }
 
 .typography-body .posts-index h2.posts-year-title {
-    font-size: 1.6rem;
+    font-size: 2.05rem;
     font-weight: 1000;
     color: var(--text-sub);
     margin: 0 0 0.35rem;
+    line-height: 1.2;
+}
+
+/* 双列：左列月份标题，右列该月文章（参考 neilmin.com/zh/archives） */
+.posts-month {
+    display: grid;
+    grid-template-columns: 157px minmax(0, 1fr);
+    align-items: start;
+}
+
+.typography-body .posts-index h3.posts-month-title {
+    grid-column: 1;
+    font-size: 1.6rem;
+    font-weight: 1000;
+    color: var(--text-sub);
+    margin: 0;
+    /* 让月份标题的字形顶端和右侧第一篇文章标题的顶端齐平（按实际字形墨迹校准） */
+    padding: 0.64rem 0 0;
+    border: none;
+    line-height: 1.25;
+}
+
+.posts-year-label,
+.posts-month-label {
+    font-family: var(--font-google-sans-flex), var(--font-inter), 'Noto Sans SC', sans-serif;
 }
 
 .posts-year-label {
-    font-family: var(--font-google-sans-flex), var(--font-inter), 'Noto Sans SC', sans-serif;
     font-stretch: 125%;
 }
 
-.typography-body .posts-index .posts-year-count {
+.posts-month-label {
+    font-stretch: 25%;
+    font-weight: 900;
+}
+
+.typography-body .posts-index .posts-year-count,
+.typography-body .posts-index .posts-month-count {
     position: relative;
     top: -0.5em;
     margin-left: 0.35em;
@@ -45,7 +77,8 @@ body.is-posts-index .page-hero section.hero-content {
     color: var(--text-sub);
 }
 
-.typography-body .posts-index h2.posts-year-title::before {
+.typography-body .posts-index .posts-year-title::before,
+.typography-body .posts-index .posts-month-title::before {
     content: none;
 }
 
@@ -53,30 +86,38 @@ body.is-posts-index .page-hero h1,
 body.is-posts-index .page-hero h1 *,
 .typography-body .posts-index .posts-year-title,
 .typography-body .posts-index .posts-year-title *,
+.typography-body .posts-index .posts-month-title,
+.typography-body .posts-index .posts-month-title *,
 .typography-body .posts-index .posts-row-title {
     user-select: none;
     -webkit-user-select: none;
 }
 
+/* 月份区块：只靠间距分隔，不加任何分割线 */
+.posts-month + .posts-month {
+    margin-top: 1.1rem;
+}
+
 .typography-body .posts-index .posts-rows {
+    grid-column: 2;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
-    column-gap: 1rem;
+    display: flex;
+    flex-direction: column;
 }
 
 .posts-rows > li {
-    display: contents;
+    display: block;
 }
 
 .typography-body .posts-index a.posts-row {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-    padding: 0.4rem 0.6rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: 0.1rem;
+    padding: 0.42rem 3rem 0.42rem 0.6rem;
     margin: 0 -0.6rem;
     border-radius: 10px;
     border-bottom: none;
@@ -84,24 +125,28 @@ body.is-posts-index .page-hero h1 *,
     color: var(--text-main);
 }
 
+/* 右侧装饰：按分类着色的小图标，把中文短标题右侧的空白填起来 */
+.posts-row--music { --row-cat: var(--color-amber); }
+.posts-row--studio { --row-cat: var(--color-blue); }
+.posts-row--essays { --row-cat: var(--color-indigo); }
+.posts-row--achievements { --row-cat: var(--color-cyan); }
+.posts-row--rants { --row-cat: var(--color-rose); }
+
+.posts-row-icon {
+    position: absolute;
+    top: 50%;
+    right: 0.8rem;
+    width: 26px;
+    height: 26px;
+    transform: translateY(-50%);
+    color: var(--row-cat, var(--text-sub));
+    opacity: 0.8;
+    pointer-events: none;
+}
+
 .typography-body .posts-index a.posts-row:hover {
     border-bottom-color: transparent;
     color: var(--text-main);
-}
-
-.posts-row-cats {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px;
-}
-
-.posts-row-date {
-    font-size: 0.9rem;
-    color: var(--text-sub);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    user-select: none;
 }
 
 .posts-row-title {
@@ -114,22 +159,39 @@ body.is-posts-index .page-hero h1 *,
     transition: color 0.2s ease;
 }
 
-.posts-row-index {
-    justify-self: end;
-    color: var(--text-sub);
-    font-family: var(--font-google-sans-flex), var(--font-inter), 'Noto Sans SC', sans-serif;
+.posts-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35em;
     font-size: 0.9rem;
-    font-stretch: 125%;
+    line-height: 1.4;
+    color: var(--text-sub);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
     user-select: none;
     -webkit-user-select: none;
 }
 
-@media (min-width: 561px) {
-    .posts-row-title {
-        transform: translateY(1px);
-    }
+/* 序号与文章正文里 {{post}} 的 .post-link-index 保持同一字体样式（Inter 正体、正常宽度、等宽数字） */
+.posts-row-index {
+    color: inherit;
+    font-family: var(--font-inter), 'Noto Sans SC', -apple-system, sans-serif;
+    font-size: 1em;
+    font-weight: 400;
+    font-stretch: normal;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.posts-row-meta-sep {
+    opacity: 0.7;
+}
+
+.posts-row-date {
+    font-size: inherit;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .posts-row:hover .posts-row-title {
@@ -146,45 +208,29 @@ html[lang='en-US'] .posts-row-title {
     margin-top: 4rem;
 }
 
-body.is-posts-index .posts-row-cats .cat-tag {
-    font-size: 0.8rem;
-}
-
-html[lang='en-US'] body.is-posts-index .posts-row-cats .cat-tag {
-    font-stretch: 125%;
-}
-
-html[lang='en-US'] body.is-posts-index .posts-row-cats .cat-tag.cat-achievements {
-    font-stretch: 75%;
-}
-
-html[lang='en-US'] body.is-posts-index .posts-row-cats .cat-tag.cat-studio {
-    font-stretch: 113.5%;
-}
-
-html[lang='en-US'] body.is-posts-index .posts-row-cats .cat-tag.cat-music {
-    letter-spacing: 0.96px;
-    margin-right: -0.96px;
-}
-
 @media (max-width: 560px) {
+    /* 手机端月份回到单列：月份标题在上、文章在下 */
+    .posts-month {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .posts-month + .posts-month {
+        margin-top: 0.35rem;
+    }
+
+    .typography-body .posts-index h3.posts-month-title {
+        margin: 0.8rem 0 0.15rem;
+        padding: 0;
+    }
+
+    .typography-body .posts-index .posts-year-title + .posts-month > .posts-month-title {
+        margin-top: 0.25rem;
+    }
+
     .typography-body .posts-index .posts-rows {
-        grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
-        column-gap: 0.5rem;
-    }
-
-    .typography-body .posts-index a.posts-row {
-        row-gap: 0.5rem;
-    }
-
-    .posts-row-title {
-        grid-column: 1 / 4;
-        grid-row: 2;
-    }
-
-    .posts-row-index {
-        grid-column: 4;
-        grid-row: 2;
-        align-self: start;
+        grid-column: auto;
+        margin-bottom: 0.2rem;
     }
 }

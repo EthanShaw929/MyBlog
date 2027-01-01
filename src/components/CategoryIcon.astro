@@ -1,0 +1,52 @@
+---
+/**
+ * 分类图标（归档列表右侧装饰）。
+ * 线性图标路径来自 Lucide（ISC 许可）：24 viewBox / stroke 2 / round。
+ * 颜色由外层 .posts-row--<cat> 的 --row-cat 提供，未分类或未知分类不渲染。
+ */
+interface Props {
+	cat?: string;
+	class?: string;
+}
+
+const { cat, class: className } = Astro.props;
+---
+
+{cat === 'music' && (
+	<svg class={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M9 18V5l12-2v13" />
+		<circle cx="6" cy="18" r="3" />
+		<circle cx="18" cy="16" r="3" />
+	</svg>
+)}
+{cat === 'studio' && (
+	<svg class={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+		<path d="M20 3v4" />
+		<path d="M22 5h-4" />
+		<path d="M4 17v2" />
+		<path d="M5 18H3" />
+	</svg>
+)}
+{cat === 'essays' && (
+	<svg class={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z" />
+		<path d="M16 8 2 22" />
+		<path d="M17.5 15H9" />
+	</svg>
+)}
+{cat === 'achievements' && (
+	<svg class={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+		<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+		<path d="M4 22h16" />
+		<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+		<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+		<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+	</svg>
+)}
+{cat === 'rants' && (
+	<svg class={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+	</svg>
+)}

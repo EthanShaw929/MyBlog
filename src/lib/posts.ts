@@ -65,7 +65,7 @@ export function formatTime(dateStr: string, lang: Lang): string {
  */
 const TITLE_INLINE_TAGS = new Set([
     'i', 'em', 'b', 'strong', 'u', 's', 'del', 'ins', 'mark', 'small',
-    'sup', 'sub', 'code', 'kbd', 'br', 'span', 'abbr', 'cite', 'q',
+    'sup', 'sub', 'code', 'kbd', 'br', 'span', 'abbr', 'cite', 'q', 'icons',
 ]);
 // 与 Layout 的标题渲染保持一致（emoji 单独包 span 以重置颜色，不分割渐变）
 const TITLE_EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}]/gu;
@@ -94,14 +94,24 @@ export function renderTitleHtml(raw: string): string {
         seg ? smartQuotes(seg).replace(TITLE_EMOJI, '<span class="emoji">$&</span>') : '';
     let out = '';
     let last = 0;
+    let iconsDepth = 0;
     const tagRe = /<\/?([a-zA-Z][\w-]*)\b[^>]*>/g;
     let m: RegExpExecArray | null;
     while ((m = tagRe.exec(text))) {
-        out += emitText(text.slice(last, m.index));
-        out += TITLE_INLINE_TAGS.has(m[1].toLowerCase()) ? m[0] : escapeHtml(m[0]);
+        const chunk = text.slice(last, m.index);
+        // <icons>…</icons> 里的连字名原样保留，不套智能引号 / emoji / 句末标点
+        out += iconsDepth > 0 ? escapeHtml(chunk) : emitText(chunk);
+        const name = m[1].toLowerCase();
+        if (TITLE_INLINE_TAGS.has(name)) {
+            out += m[0];
+            if (name === 'icons') iconsDepth = /^<\//.test(m[0]) ? Math.max(0, iconsDepth - 1) : iconsDepth + 1;
+        } else {
+            out += escapeHtml(m[0]);
+        }
         last = m.index + m[0].length;
     }
-    return out + emitText(text.slice(last));
+    const tail = text.slice(last);
+    return out + (iconsDepth > 0 ? escapeHtml(tail) : emitText(tail));
 }
 
 /** 剥掉行内标签并套用智能引号，给 <title> / og:title / RSS / 版权卡片标题 等纯文本场合用 */

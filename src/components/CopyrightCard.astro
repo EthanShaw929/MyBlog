@@ -11,6 +11,7 @@ import badgePublicDomain from '../assets/licenses/public-domain.svg?raw';
 import ccMark from '../assets/cc.svg?raw';
 import { getLicense, licenseUrl as deedUrl, getLicenseName } from '../config/licenses';
 import { smartQuotes } from '../lib/smart-quotes.mjs';
+import { renderTitleHtml } from '../lib/posts';
 
 interface Props {
 	title: string;
@@ -47,10 +48,10 @@ const BADGES: Record<string, string> = {
 };
 const badgeHtml = BADGES[license.key] ?? ''; // 目前每个预设都有徽标，取不到就不渲染（兜底）
 const translatorText = String(translator || '').trim();
-// 卡片里的文字统一过智能引号（title 从 Layout 传进来时已经转过一次，smartQuotes 对弯引号幂等）
-const displayTitle = smartQuotes(String(title ?? ''));
-const displayAuthor = smartQuotes(String(author ?? ''));
-const displayTranslator = smartQuotes(translatorText);
+// 卡片里的文字统一过智能引号；标题 / 作者 / 译者 / 来源沿用标题那套行内标记规则（含 <icons>）
+const displayTitle = renderTitleHtml(String(title ?? ''));
+const displayAuthor = renderTitleHtml(String(author ?? ''));
+const displayTranslator = renderTitleHtml(translatorText);
 const displayLicenseName = smartQuotes(licenseName);
 const displayLicenseText = smartQuotes(isEnglish ? license.en : license.zh);
 // 来源：source 是显示文字（也可以是 URL 本身），sourceUrl 是链接地址。
@@ -67,24 +68,24 @@ const sourceText = String(source || '').trim();
 const sourceUrlText = String(sourceUrl || '').trim();
 const sourceHref = toHttpHref(sourceUrlText) || toHttpHref(sourceText);
 const sourceLabel = sourceText || sourceHref;
-const displaySource = smartQuotes(sourceLabel);
+const displaySource = renderTitleHtml(sourceLabel);
 ---
 
 <aside class="copyright-card" data-pagefind-ignore aria-label={isEnglish ? 'Article information' : '文章信息'}>
 	<span class="cc-decoration" aria-hidden="true" set:html={ccMark} />
 	<div class="copyright-heading">
-		<p class="copyright-title">{displayTitle}</p>
+		<p class="copyright-title" set:html={displayTitle}></p>
 		<a class="copyright-url" href={url}>{url}</a>
 	</div>
 	<dl class="copyright-details">
 		<div>
 			<dt>{isEnglish ? 'Author' : '作者'}</dt>
-			<dd>{displayAuthor}</dd>
+			<dd set:html={displayAuthor}></dd>
 		</div>
 		{translatorText && (
 			<div>
 				<dt>{isEnglish ? 'Translator' : '译者'}</dt>
-				<dd>{displayTranslator}</dd>
+				<dd set:html={displayTranslator}></dd>
 			</div>
 		)}
 		{date && (
@@ -98,8 +99,8 @@ const displaySource = smartQuotes(sourceLabel);
 				<dt>{isEnglish ? 'Source' : '来源'}</dt>
 				<dd>
 					{sourceHref
-						? <a class="source-link" href={sourceHref} target="_blank" rel="noopener noreferrer">{displaySource}</a>
-						: displaySource}
+						? <a class="source-link" href={sourceHref} target="_blank" rel="noopener noreferrer" set:html={displaySource}></a>
+						: <Fragment set:html={displaySource} />}
 				</dd>
 			</div>
 		)}

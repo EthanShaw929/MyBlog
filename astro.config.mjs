@@ -47,7 +47,8 @@ function rehypeSmartQuotesBody() {
             a.tagName === 'math';
           if (
             a.tagName === 'code' || a.tagName === 'pre' || a.tagName === 'kbd' ||
-            a.tagName === 'samp' || a.tagName === 'script' || a.tagName === 'style' || isKatex
+            a.tagName === 'samp' || a.tagName === 'script' || a.tagName === 'style' ||
+            a.tagName === 'icons' || isKatex
           ) {
             isProtected = true;
             break;
@@ -101,7 +102,7 @@ function rehypeSmartQuotesBody() {
 //    先切碎节点会让它的配对位置对不上。
 // ⚠️ 不加码 blockquote/li/figcaption 之类的例外：断行规则和文本内容都不受 span 影响。
 function rehypePunctFullWidth() {
-  const PROTECTED = new Set(['code', 'pre', 'kbd', 'samp', 'script', 'style', 'math', 'annotation']);
+  const PROTECTED = new Set(['code', 'pre', 'kbd', 'samp', 'script', 'style', 'math', 'annotation', 'icons']);
   // 连用时才换中文字体的符号：省略号 … 和破折号 —
   const CJK_MARK = new Set(['\u2026', '\u2014']);
   // 脚注引用：remark-gfm 渲染成 <sup><a data-footnote-ref>（属性名可能被 hast 写成 dataFootNoteRef）

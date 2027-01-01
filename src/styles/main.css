@@ -422,10 +422,9 @@ footer {
     height: 20px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 4;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transform: translateX(-1px); /* 箭头路径中心(25)相对 viewBox 中心(24)略偏右，微调居中 */
 }
 @media (hover: hover) and (pointer: fine) {
     .article-back-btn:hover {
@@ -766,20 +765,24 @@ body.is-posts-index .page-hero h1 {
    正文写法：<span class="text-style-<key>">文字</span>。
    编辑器正文容器同样带 .typography-body ⇒ 站点与编辑器共用这一套。
    粗宋 = 衬线 900；粗黑 = 无衬线（Inter / 思源黑体）900；都是居中放大的整块宣言。 */
+/* 样式本身设为 inline：编辑器里给其中一段套斜体 / 粗体 / 链接时，textStyle mark 会被拆成
+   多个相邻 span，display:block 会把它们各自断成一行；整块的居中交给所在段落。 */
 .typography-body .text-style-song {
-    display: block;
+    display: inline;
     font-family: 'Source Serif 4', 'Noto Serif SC', serif;
     font-weight: 900;
     font-size: 2rem;
     line-height: 1.4;
-    text-align: center;
 }
 .typography-body .text-style-hei {
-    display: block;
+    display: inline;
     font-family: var(--font-inter), 'Noto Sans SC', -apple-system, sans-serif;
     font-weight: 900;
     font-size: 2rem;
     line-height: 1.4;
+}
+.typography-body p:has(.text-style-song, .text-style-hei),
+.typography-body li:has(.text-style-song, .text-style-hei) {
     text-align: center;
 }
 
@@ -941,8 +944,8 @@ html[lang='zh-CN'] .typography-body i {
     background-color: var(--on-primary); 
     
     /* ⚡️ 用遮罩把纯白色对勾 SVG 作为形状载入 */
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolyline points='4.42 12.36 10.11 19.33 19.58 4.67' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolyline points='4.42 12.36 10.11 19.33 19.58 4.67' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
 /* 5. 文本联动：已完成的任务文字变成淡灰色 */
@@ -1114,7 +1117,7 @@ html[lang='zh-CN'] .typography-body i {
 }
 /* 正文链接 hover 才出现的蓝色下划线：按钮式链接（支持按钮 / 音乐卡片平台按钮）自己带边框，
    不能吃这条下划线，否则 hover 时胶囊底部会多出一条蓝线（触屏 / 混合设备上音乐卡片偶发同款） */
-.typography-body a:hover:not(.post-title-link):not(.support-btn):not(.music-link) {
+.typography-body a:hover:not(.post-title-link):not(.support-btn):not(.music-link):not(.support-email-link) {
     border-bottom-color: var(--primary-blue);
 }
 
@@ -1231,7 +1234,7 @@ html[lang='zh-CN'] .typography-body i {
 */
 .table-scroll {
     max-width: 100%;
-    margin: 2.5rem 0;
+    margin: 1.5rem 0;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
@@ -1858,7 +1861,7 @@ html[lang='en-US'] .typography-body .footnotes::before {
     width: 1rem;
     height: 1rem;
     stroke: currentColor;
-    stroke-width: 4;
+    stroke-width: 2;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -2020,7 +2023,7 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
     width: 0.8rem;
     height: 0.8rem;
     stroke: currentColor;
-    stroke-width: 4;
+    stroke-width: 2;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -2145,7 +2148,8 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
     color: var(--primary-blue);
 }
 
-/* 赞赏码气泡：挂在按钮上方，尖角指向第二个按钮（44px + 16px 间距 ⇒ 中心偏移 30px） */
+/* 支持按钮气泡（邮箱 / 赞赏码）：默认挂在按钮上方；上方空间不够时由 JS 加 .is-below 翻到按钮下方。
+   尖角默认指向第二个按钮（44px + 16px 间距 ⇒ 中心偏移 +30px），邮箱气泡单独改成 -30px */
 .support-bubble {
     position: absolute;
     left: 50%;
@@ -2176,6 +2180,57 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
     pointer-events: auto;
 }
 
+/* 翻到按钮下方：位置改到 top，尖角和悬停桥跟着翻面，缩放原点改到顶部 */
+.support-bubble.is-below {
+    top: calc(100% + 14px);
+    bottom: auto;
+    transform-origin: 50% 0%;
+}
+
+/* 邮箱弹窗：显示邮箱地址 + 发送邮件按钮 */
+.support-bubble--email {
+    padding: 20px 16px 22px;
+}
+.support-bubble .support-email-address {
+    margin: 0 0 14px;
+    font-family: var(--font-google-sans-flex), var(--font-inter), 'Noto Sans SC', -apple-system, sans-serif;
+    font-size: 1.4rem;
+    font-stretch: 25%;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+.typography-body .support-bubble .support-email-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: var(--color-blue-border) 1px solid;
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: var(--color-blue);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.typography-body .support-bubble .support-email-link:hover {
+    background: var(--color-blue-bg);
+    border-color: var(--color-blue);
+}
+.support-bubble .support-email-link svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 /* 透明桥：气泡底到按钮顶之间那 14px 间隙也算气泡的悬停区，鼠标从按钮移到气泡上时不会断掉 hover。
    高度只取 10px，底部留 4px 空隙：按钮 hover 放大 1.1 时顶边会向上多出 2.2px，
    桥若贴到按钮顶会把放大的那截盖住 ⇒ pointer 在按钮与桥之间来回切换，按钮上下抖动 */
@@ -2200,6 +2255,20 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
     border-right: 1px solid var(--item-border);
     border-bottom: 1px solid var(--item-border);
     transform: translateX(-50%) rotate(45deg);
+}
+.support-bubble.is-below::before {
+    top: -10px;
+    bottom: auto;
+}
+.support-bubble.is-below::after {
+    top: -7px;
+    bottom: auto;
+    transform: translateX(-50%) rotate(225deg);
+}
+/* 邮箱气泡的尖角和悬停桥对准第一个按钮（左移 30px） */
+.support-bubble--email::before,
+.support-bubble--email::after {
+    left: calc(50% - 30px);
 }
 
 .typography-body .support-bubble .support-code {
@@ -2605,7 +2674,7 @@ body.is-article-page footer {
     flex-shrink: 0;
     fill: none;
     stroke: currentColor;
-    stroke-width: 3.6;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -3220,8 +3289,9 @@ html[lang='zh-CN'] .cat-filter-btn {
 }
 .toc-toggle-btn.active .toc-icon-line--middle { transform: scaleX(0); }
 @supports (d: path("M0 0")) {
-    .toc-toggle-btn.active .toc-icon-line--top { d: path("M10 10L38 38"); }
-    .toc-toggle-btn.active .toc-icon-line--bottom { d: path("M10 38L38 10"); }
+    /* Lucide list 的上下两条线变形成 Lucide x 的两条对角线（中间那条缩没） */
+    .toc-toggle-btn.active .toc-icon-line--top { d: path("M6 6L18 18"); }
+    .toc-toggle-btn.active .toc-icon-line--bottom { d: path("M6 18L18 6"); }
 }
 @supports not (d: path("M0 0")) {
     .toc-toggle-btn .toc-icon-line--top,
@@ -3231,8 +3301,9 @@ html[lang='zh-CN'] .cat-filter-btn {
         transition: transform 500ms cubic-bezier(.2, .8, .2, 1);
     }
 
-    .toc-toggle-btn.active .toc-icon-line--top { transform: translate(-3.33px, 5.83px) rotate(45deg) scaleX(1.65); }
-    .toc-toggle-btn.active .toc-icon-line--bottom { transform: translate(-3.33px, -5.83px) rotate(-45deg) scaleX(1.65); }
+    /* 24 格 / 20px 显示：x 8→21（中心 14.5）平移到 X 中心 12，旋转 45° 后拉到 6..18 */
+    .toc-toggle-btn.active .toc-icon-line--top { transform: translate(-2.083px, 5px) rotate(45deg) scaleX(1.3054); }
+    .toc-toggle-btn.active .toc-icon-line--bottom { transform: translate(-2.083px, -5px) rotate(-45deg) scaleX(1.3054); }
 }
 @media (hover: hover) and (pointer: fine) {
     .toc-toggle-btn:hover {
