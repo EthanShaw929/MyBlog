@@ -7,9 +7,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "predev": "node scripts/build-fonts.mjs",
+    "predev": "node scripts/build-fonts.mjs && node scripts/gen-fonts.mjs",
     "build": "astro build && node scripts/check-font-coverage.mjs && node scripts/prepare-pagefind.mjs && node scripts/inline-scores.mjs",
-    "prebuild": "npm run sync:static -- --if-available && node scripts/ensure-browser.mjs && node scripts/build-fonts.mjs",
+    "prebuild": "npm run sync:static -- --if-available && node scripts/ensure-browser.mjs && node scripts/build-fonts.mjs && node scripts/gen-fonts.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "sync:static": "node scripts/sync-static.mjs",
@@ -18,7 +18,7 @@
     "pub": "node scripts/publish.mjs",
     "pub:draft": "node scripts/publish-draft.mjs",
     "check:fonts": "node scripts/check-font-coverage.mjs",
-    "fonts": "astro build && python scripts/build-fonts.py",
+    "fonts": "npm run sync:static -- --if-available && node scripts/gen-fonts.mjs",
     "fonts:check": "node scripts/check-font-coverage.mjs"
   },
   "dependencies": {

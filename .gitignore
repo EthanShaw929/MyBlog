@@ -43,9 +43,9 @@ src/generated/katex.json
 # 字体重新生成时的中间文件
 .cache/
 
-# 注意：站点字体的子集产物（public/fonts/site/、src/styles/fonts.generated.css、
-# src/generated/fonts.json）**必须提交**：CI 没有 Python，构建期只做覆盖校验。
-# 重新生成：npm run fonts（需要本地 Python + fonttools + brotli）
+# 注意：字体产物——src/styles/fonts.generated.css 与 src/generated/fonts.json——由
+# scripts/gen-fonts.mjs 从 MyStatic 的共享全量分片清单生成，**必须提交**（CI 直接用）。
+# 刷新：npm run fonts（等价于 sync:static + gen-fonts，不需要 Python）。
 
 # Python 字体脚本缓存
 __pycache__/

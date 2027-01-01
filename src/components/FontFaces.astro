@@ -1,19 +1,15 @@
 ---
 /**
- * 站点字体入口（全部自托管，不再请求 Google Fonts / rsms.me）
+ * 站点字体入口（MyStatic 共享全量分片，托管在 static.ethan929.com）
  *
- * 字体文件由 scripts/build-fonts.py 按站点实际字符子集化，生成：
- *   - src/styles/fonts.generated.css：每个族、每个样式（normal / italic）各自一条 @font-face，
- *     全部带 unicode-range（取自子集字体真实 cmap）。浏览器只会在页面真的用到某个 face
- *     负责的字符时才下载它：不用的样式、用不到的族、中文文本触发的 Latin 斜体都不会加载。
- *   - src/generated/fonts.json：内容哈希后的 URL 清单，给下面的 preload 用。
+ * 字体文件不再按站点字符集子集化：MyStatic 提供西文全 script 分片（拉丁/希腊/西里尔/越南语…）
+ * 与中文全字库分片，gen-fonts.mjs 从 src/vendor/fonts.manifest.json 生成本站声明：
+ *   - src/styles/fonts.generated.css：每个族、每个样式（normal / italic）各自一组 @font-face，
+ *     全部带 unicode-range。浏览器只下载页面真正用到的那几个分片；任何字符都不会缺字。
+ *   - src/generated/fonts.json：preload 清单（latin 分片的 CDN URL）。
  *
- * preload 只列「当前页面一定会用到」的两个西文正体：GSF（导航/标题）和 Inter（界面正文）。
- * CatNotoSC 只在首页的中文分类按钮上用，所以只在首页（cat）preload。
- * 中文思源黑体 / 宋体子集接近 500 KB，交给 CSS 按需发现，不 preload（首页用不到宋体就不下载）。
- *
- * 重新生成：npm run fonts（改了文章/界面文案、出现新字符后跑一次；构建末尾的
- * check-font-coverage 会在缺字时直接让构建失败，不会静默回退）。
+ * preload 只列当前页面一定会用到的两个西文正体：GSF（导航/标题）和 Inter（界面正文）。
+ * CatNotoSC 只在首页中文分类按钮用，留在本地 /fonts/CatNotoSC-VF.woff2，仅首页 preload。
  */
 import fontsCssUrl from '../styles/fonts.generated.css?url';
 import fonts from '../generated/fonts.json';
@@ -28,6 +24,7 @@ interface Props {
 const { preload = false, cat = false } = Astro.props;
 ---
 
+<link rel="preconnect" href="https://static.ethan929.com" crossorigin />
 <link rel="stylesheet" href={fontsCssUrl} />
 
 {preload && (
