@@ -1109,7 +1109,7 @@ html[lang='zh-CN'] .typography-body i {
     scrollbar-color: rgba(255, 255, 255, 0.2) rgba(0, 0, 0, 0.2) !important;
 }
 
-.typography-body a:not(.post-title-link):not(.search-result-link) {
+.typography-body a:not(.post-title-link) {
     color: var(--primary-blue);
     text-decoration: none;
     border-bottom: 1.5px solid transparent; /* 默认下划线为透明 */
@@ -1117,7 +1117,7 @@ html[lang='zh-CN'] .typography-body i {
 }
 /* 正文链接 hover 才出现的蓝色下划线：按钮式链接（支持按钮 / 音乐卡片平台按钮）自己带边框，
    不能吃这条下划线，否则 hover 时胶囊底部会多出一条蓝线（触屏 / 混合设备上音乐卡片偶发同款） */
-.typography-body a:hover:not(.post-title-link):not(.support-btn):not(.music-link):not(.support-email-link):not(.search-result-link) {
+.typography-body a:hover:not(.post-title-link):not(.support-btn):not(.music-link):not(.support-email-link) {
     border-bottom-color: var(--primary-blue);
 }
 

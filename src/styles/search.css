@@ -218,14 +218,14 @@ body.is-search-page > main.typography-body {
     color: var(--text-main);
 }
 
-.typography-body .search-result-link {
+.typography-body .search-results a.search-result-link {
     color: var(--text-main);
     text-decoration: none;
     border-bottom: none;
     transition: color 0.2s ease;
 }
 
-.typography-body .search-result-link:hover {
+.typography-body .search-results a.search-result-link:hover {
     color: var(--primary-blue);
 }
 
