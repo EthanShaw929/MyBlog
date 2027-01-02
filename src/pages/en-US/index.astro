@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
+import CategoryIcon from '../../components/CategoryIcon.astro';
 import { tagNamesEn, tagCats, groupTagsByCat, tagOrder } from '../../config/tags';
 import { categories, categoryNamesEn as categoryNames, catOrder, toCatArray } from '../../config/categories';
 import { formatDate, formatTime, renderTitleHtml, getPostUrl, type Lang } from '../../lib/posts';
@@ -96,7 +97,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
     <div class="blog-list-wrapper" data-pagefind-ignore>
         <div class="cat-filter-bar" data-pagefind-ignore>
             {categories.filter((cat: any) => !cat.hidden).map((cat: any) => (
-                <button class={`cat-filter-btn cat-filter-btn--${cat.id}`} data-cat={cat.id}>{cat.en}</button>
+                <button class={`cat-filter-btn cat-filter-btn--${cat.id}`} data-cat={cat.id}>{cat.en}<CategoryIcon cat={cat.id} class="cat-filter-watermark" /></button>
             ))}
         </div>
 

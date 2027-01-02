@@ -177,18 +177,9 @@ if (idx !== -1) {
 const prevIndex = prevPost ? postIndex - 1 : 0;
 const nextIndex = nextPost ? postIndex + 1 : 0;
 
-// 返回主页对应页码：主页按时间倒序分页（postsPerPage=8，与 index.astro 一致）
-// sorted 是正序、postIndex 是正序序号；倒序索引 = sorted.length - postIndex
-const backPostsPerPage = 8;
-const articlePage = (frontmatter?.date && currentPath.startsWith('/blog') && sorted.length > 0 && postIndex > 0)
-    ? Math.floor((sorted.length - postIndex) / backPostsPerPage) + 1
-    : 1;
 const baseHome = isEnglishRoute ? '/en-US' : '/';
-// 吐槽（住在 blog/rants/ 下）：正文页不放分类标签和内容警告，返回按钮也指到 /ramblings
+// 吐槽（住在 blog/rants/ 下）：正文页不放分类标签和内容警告
 const isRantArticle = currentPath.includes('/rants/');
-const backHref = isRantArticle
-    ? ramblingsHref
-    : (articlePage > 1 ? `${baseHome}?page=${articlePage}` : baseHome);
 
 function formatDate(dateStr: string) {
     if (!dateStr) return '';
@@ -316,7 +307,7 @@ function getLangSwitchHref(pathname: string) {
 		<!-- 页面往 <head> 里塞东西的入口（首页用它把 pagefind 的 CSS/JS 提前引进来） -->
 		<slot name="head" />
 	</head>
-	<body class={[
+	<body data-pagefind-body={isArticlePage && !isRantArticle ? '' : undefined} class={[
 		currentPath.startsWith('/blog') || isRantsRoute ? 'is-article-page' : '',
 		isRantsRoute ? 'is-rants-index' : '',
 		isRantArticle ? 'is-rant-article' : '',
@@ -327,11 +318,11 @@ function getLangSwitchHref(pathname: string) {
 		isListingPage ? 'is-listing-page' : '',
 	].filter(Boolean).join(' ')}>
 		{currentPath.startsWith('/blog') && (
-			<a class="article-back-btn" id="article-back-btn" href={backHref} aria-label={isEnglishRoute ? 'Back' : '返回'} onclick="if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); history.back();">
-				<Icon name="chevron-left" />
+			<a class="article-back-btn" id="article-back-btn" href={baseHome} aria-label={isEnglishRoute ? 'Home' : '首页'}>
+				<Icon name="house" />
 			</a>
 		)}
-		<nav class="navbar" id="top-nav">
+		<nav class="navbar" id="top-nav" data-pagefind-ignore>
 			<div class="nav-container">
 				<a href={resolvedBrandUrl} class="nav-brand">
                     {
@@ -367,7 +358,7 @@ function getLangSwitchHref(pathname: string) {
 			</div>
 
 		</nav>
-		<div class="nav-dropdown" id="nav-dropdown">
+		<div class="nav-dropdown" id="nav-dropdown" data-pagefind-ignore>
 			<a href={navHrefs.blog} onclick="toggleMenu(false)" data-text={navLabels.blog} class={navSection === 'blog' ? 'active' : undefined}>{navLabels.blog}</a>
 			<a href={navHrefs.posts} onclick="toggleMenu(false)" data-text={navLabels.posts} class={navSection === 'posts' ? 'active' : undefined}>{navLabels.posts}</a>
 			<a href={navHrefs.ramblings} onclick="toggleMenu(false)" data-text={navLabels.ramblings} class={navSection === 'ramblings' ? 'active' : undefined}>{navLabels.ramblings}</a>
@@ -401,7 +392,7 @@ function getLangSwitchHref(pathname: string) {
 							<div>
 								<h1 set:html={renderedTitle}></h1> 
 								{pageDate && (
-									<span class="date">
+									<span class="date" data-pagefind-ignore>
 										<span class="date-group">
 											{frontmatter?.draft ? (
 												<span class="page-index is-draft">{isEnglishRoute ? 'Draft' : '草稿'}</span>
@@ -474,7 +465,7 @@ function getLangSwitchHref(pathname: string) {
 					<div>
 						<h1 set:html={renderedTitle}></h1> 
 						{pageDate && (
-							<span class="date">
+							<span class="date" data-pagefind-ignore>
 								<span class="date-group">
 									{frontmatter?.draft ? (
 										<span class="page-index is-draft">{isEnglishRoute ? 'Draft' : '草稿'}</span>
@@ -579,7 +570,7 @@ function getLangSwitchHref(pathname: string) {
 		</main>
 
 		{(prevPost || nextPost) && (
-			<nav class="post-nav">
+			<nav class="post-nav" data-pagefind-ignore>
 				{prevPost ? (
 					<a href={prevPost.url} class="post-nav-link prev">
 						<span class="post-nav-index">{prevIndex}</span>
@@ -619,7 +610,7 @@ function getLangSwitchHref(pathname: string) {
 			</nav>
 		)}
 
-		<footer>
+		<footer data-pagefind-ignore>
 			<a href={isEnglishRoute ? 'https://www.ethan929.com/en-US/info' : 'https://www.ethan929.com/info'}>{isEnglishRoute ? 'Tech & Copyright' : '技术与版权'}</a>
 			<p>© {currentYear} Ethan Shaw</p>
 			<p>Built with love for Charlie and you all</p>
@@ -711,7 +702,7 @@ function getLangSwitchHref(pathname: string) {
 			})();
 		</script>
 
-		<a href={langSwitchHref} class="lang-toggle-btn" aria-label={langSwitchLabel}>
+		<a href={langSwitchHref} class="lang-toggle-btn" aria-label={langSwitchLabel} onclick="if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); location.replace(this.href);">
 			<Fragment set:html={siteIcons.globe} />
 		</a>
 

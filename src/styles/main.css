@@ -2134,6 +2134,7 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
 .typography-body .support-actions .support-btn--reward svg {
     width: 22px;
     height: 22px;
+    transform: translateX(1px);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3098,6 +3099,17 @@ html[lang='en-US'] .post-title-link {
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: var(--card-shadow);
     user-select: none;
+    overflow: hidden;
+}
+.cat-filter-watermark {
+    position: absolute;
+    right: 12px;
+    bottom: -6px;
+    z-index: -1;
+    width: 28px;
+    height: 28px;
+    opacity: 0.2;
+    pointer-events: none;
 }
 html[lang='en-US'] .cat-filter-btn {
     --cat-padh: clamp(10px, 2.8vw, 16px);
