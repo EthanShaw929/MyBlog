@@ -2144,7 +2144,7 @@ html[lang='zh-CN'] .post-nav-link.is-disabled .post-nav-title {
     }
 }
 
-.typography-body .support-actions .support-btn--reward[aria-expanded='true'] {
+.typography-body .support-actions .support-btn[aria-expanded='true'] {
     color: var(--primary-blue);
 }
 

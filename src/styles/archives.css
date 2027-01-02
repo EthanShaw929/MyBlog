@@ -172,12 +172,12 @@ body.is-posts-index .page-hero h1 *,
     -webkit-user-select: none;
 }
 
-/* 序号与文章正文里 {{post}} 的 .post-link-index 保持同一字体样式（Inter 正体、正常宽度、等宽数字） */
+/* 序号与文章内页 .page-index 同款字重（600）；字体仍用 Inter 正体、等宽数字 */
 .posts-row-index {
     color: inherit;
     font-family: var(--font-inter), 'Noto Sans SC', -apple-system, sans-serif;
     font-size: 1em;
-    font-weight: 400;
+    font-weight: 600;
     font-stretch: normal;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

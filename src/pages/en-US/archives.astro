@@ -99,7 +99,13 @@ const rows = years.map((yearGroup) => {
                                         <span class="posts-row-meta">
                                             <span class="posts-row-index" aria-label={`Post ${post.index}`}>#{post.index}</span>
                                             <span class="posts-row-meta-sep" aria-hidden="true">·</span>
-                                            <time class="posts-row-date" datetime={post.iso}>{post.date}{post.time && ` ${post.time}`}</time>
+                                            <time class="posts-row-date" datetime={post.iso}>{post.date}</time>
+                                            {post.time && (
+                                                <>
+                                                    <span class="posts-row-meta-sep" aria-hidden="true">·</span>
+                                                    <time class="posts-row-date" datetime={post.iso}>{post.time}</time>
+                                                </>
+                                            )}
                                         </span>
                                         <CategoryIcon cat={post.cat} class="posts-row-icon" />
                                     </a>

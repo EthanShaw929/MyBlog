@@ -327,7 +327,7 @@ function getLangSwitchHref(pathname: string) {
 		isListingPage ? 'is-listing-page' : '',
 	].filter(Boolean).join(' ')}>
 		{currentPath.startsWith('/blog') && (
-			<a class="article-back-btn" id="article-back-btn" href={backHref} aria-label={isEnglishRoute ? 'Back' : '返回'}>
+			<a class="article-back-btn" id="article-back-btn" href={backHref} aria-label={isEnglishRoute ? 'Back' : '返回'} onclick="if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); history.back();">
 				<Icon name="chevron-left" />
 			</a>
 		)}
