@@ -41,7 +41,7 @@ Logged in in a second, got in in a second, checked in a second, and... didn't da
 
 <span class="text-style-song">789.1!!! </span>*<span class="text-style-song">(The cutoff for No.1 High School was 778.3)</span>*
 
-![](../../2026-12-31-2026-year-end-recap/images/2026-12-31-0630-admission-message.webp)
+![](../../2026-12-31-2026-year-end-recap/images/2026-12-31-0630-admission-message-1.webp)
 *The admission text message from June 30*
 
 *Yeah right, and then I went to that sh\*t Honors Program... Actually, aside from the Honors Program, No.1 High School is really great, it's just that some things in the Honors Program are way too inhumane.*
