@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Icon from '../../components/Icon.astro';
+import Search from '../../components/Search.astro';
 import '../../styles/search.css';
 ---
 
@@ -9,54 +9,5 @@ import '../../styles/search.css';
     brandUrl="https://www.ethan929.com/en-US/"
     brandText='<img src="/images/avatar-64.webp" alt="Avatar" class="nav-avatar" width="32" height="32"><span>Ethan</span>'
 >
-    <Fragment slot="head">
-        <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-        <script src="/pagefind/pagefind-ui.js" defer is:inline></script>
-    </Fragment>
-
-    <div class="search-page" data-pagefind-ignore>
-        <div class="search-container">
-            {/* Placeholder shell: draws the very same box before PagefindUI mounts (see .search-skeleton) */}
-            <div class="search-skeleton" aria-hidden="true">
-                <Icon name="search" class="search-skeleton-icon" />
-                <span data-short-placeholder="Search">Type keywords to search</span>
-            </div>
-            <div id="search"></div>
-        </div>
-    </div>
-
-    <script is:inline>
-        window.addEventListener('DOMContentLoaded', function () {
-            if (typeof PagefindUI === 'undefined') return;
-            new PagefindUI({
-                element: "#search",
-                showImages: false,
-                translations: { placeholder: "Type keywords to search" },
-                processTerm: function (term) {
-                    // Chinese goes through quoted phrase matching (pairs with the unigram index)
-                    return term.replace(/[\u4e00-\u9fff\u3400-\u4dbf]+/g, function (m) {
-                        return '"' + m.split('').join(' ') + '"';
-                    });
-                }
-            });
-
-            var searchEl = document.querySelector("#search");
-            if (searchEl) {
-                searchEl.removeAttribute('title');
-                searchEl.querySelectorAll('[title]').forEach(function (el) { el.removeAttribute('title'); });
-            }
-
-            // Reaching this page means the user wants to search: focus the field unless a query arrived with the URL
-            var input = document.querySelector('#search .pagefind-ui__search-input');
-            var syncSearchPlaceholder = function () {
-                if (!input) return;
-                input.placeholder = window.matchMedia('(max-width: 349.98px)').matches
-                    ? 'Search'
-                    : 'Type keywords to search';
-            };
-            syncSearchPlaceholder();
-            window.addEventListener('resize', syncSearchPlaceholder);
-            if (input && !input.value) input.focus();
-        });
-    </script>
+    <Search lang="en" />
 </Layout>

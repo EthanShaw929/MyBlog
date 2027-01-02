@@ -97,3 +97,47 @@
         cards.forEach((card) => cardObserver.observe(card));
     }
 })();
+
+/**
+ * 记住 /ramblings 的滚动位置：从吐槽文章点左上角火焰按钮回来时恢复。
+ */
+(function () {
+    'use strict';
+    const KEY = 'blogRamblingsScroll:' + (document.documentElement.lang.indexOf('en') === 0 ? 'en' : 'zh');
+    let saved = 0;
+    try { saved = Number(sessionStorage.getItem(KEY) || '0') || 0; } catch (e) {}
+    const cameFromRant = (() => {
+        if (!document.referrer) return false;
+        try {
+            const ref = new URL(document.referrer);
+            return ref.origin === location.origin && ref.pathname.indexOf('/rants/') !== -1;
+        } catch (e) {
+            return false;
+        }
+    })();
+    let saveTimer = 0;
+    function saveScroll() {
+        try { sessionStorage.setItem(KEY, String(window.scrollY || window.pageYOffset || 0)); } catch (e) {}
+    }
+    window.addEventListener('scroll', () => {
+        if (saveTimer) return;
+        saveTimer = setTimeout(() => {
+            saveTimer = 0;
+            saveScroll();
+        }, 120);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveScroll);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveScroll();
+    });
+
+    if (saved > 0 && cameFromRant) {
+        const restore = () => window.scrollTo(0, saved);
+        restore();
+        requestAnimationFrame(restore);
+        setTimeout(restore, 120);
+        setTimeout(restore, 320);
+        window.addEventListener('load', restore, { once: true });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(restore);
+    }
+})();

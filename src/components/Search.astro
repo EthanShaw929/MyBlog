@@ -1,0 +1,415 @@
+---
+/**
+ * 站内搜索（MiniSearch，纯静态索引）。
+ * 索引由 scripts/build-search-index.mjs 在构建后生成到 /search-index/<lang>.json。
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+	lang?: 'zh' | 'en';
+}
+
+const { lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
+const placeholder = isEn ? 'Type keywords to search' : '键入关键字以搜索';
+const shortPlaceholder = isEn ? 'Search' : '搜索';
+const inputLabel = isEn ? 'Search' : '搜索';
+const clearLabel = isEn ? 'Clear search' : '清除搜索';
+const firstLabel = isEn ? 'First page' : '第一页';
+const prevLabel = isEn ? 'Previous page' : '上一页';
+const nextLabel = isEn ? 'Next page' : '下一页';
+const lastLabel = isEn ? 'Last page' : '最后一页';
+const pageInputLabel = isEn ? 'Go to page' : '跳转到指定页';
+const paginationLabel = isEn ? 'Pagination' : '分页导航';
+---
+
+<div class="search-page" data-search-root data-lang={lang}>
+	<div class="search-container">
+		<form class="search-form" role="search" data-search-form>
+			<Icon name="search" class="search-icon" />
+			<input
+				class="search-input"
+				type="search"
+				name="q"
+				data-search-input
+				placeholder={placeholder}
+				data-short-placeholder={shortPlaceholder}
+				aria-label={inputLabel}
+				autocomplete="off"
+				autocapitalize="off"
+				spellcheck="false"
+			/>
+			<button class="search-clear" type="button" data-search-clear aria-label={clearLabel} hidden>
+				<Icon name="x" />
+			</button>
+		</form>
+		<div class="search-results">
+			<p class="search-message" data-search-message role="status" aria-live="polite"></p>
+			<ol class="search-list" data-search-list></ol>
+			<nav class="pagination" data-search-pagination aria-label={paginationLabel} hidden>
+				<div class="pagination-side">
+					<span class="pagination-start">1</span>
+				</div>
+				<div class="pagination-core">
+					<button class="pagination-nav-button" type="button" data-nav="first" data-search-first aria-label={firstLabel} aria-disabled="true">
+						<Icon name="chevrons-left" />
+					</button>
+					<button class="pagination-nav-button" type="button" data-nav="prev" data-search-prev aria-label={prevLabel} aria-disabled="true">
+						<Icon name="chevron-left" />
+					</button>
+					<input class="pagination-input" type="number" inputmode="numeric" min="1" value="1" data-search-page-input aria-label={pageInputLabel} />
+					<button class="pagination-nav-button" type="button" data-nav="next" data-search-next aria-label={nextLabel} aria-disabled="true">
+						<Icon name="chevron-right" />
+					</button>
+					<button class="pagination-nav-button" type="button" data-nav="last" data-search-last aria-label={lastLabel} aria-disabled="true">
+						<Icon name="chevrons-right" />
+					</button>
+				</div>
+				<div class="pagination-side">
+					<span class="pagination-end">1</span>
+				</div>
+			</nav>
+		</div>
+	</div>
+</div>
+
+<script>
+	import MiniSearch from 'minisearch';
+
+	const PAGE_SIZE = 10;
+
+	const STRINGS = {
+		zh: {
+			loading: '正在加载搜索索引…',
+			error: '搜索暂时不可用。',
+		},
+		en: {
+			loading: 'Loading search index…',
+			error: 'Search is temporarily unavailable.',
+		},
+	};
+
+	function tokenize(text) {
+		const tokens = [];
+		const re = /[\u3400-\u4dbf\u4e00-\u9fff]+|[a-z0-9]+/g;
+		const s = String(text || '').toLowerCase();
+		let m;
+		while ((m = re.exec(s))) {
+			const seg = m[0];
+			if (/[\u3400-\u4dbf\u4e00-\u9fff]/.test(seg)) {
+				for (let i = 0; i < seg.length; i++) {
+					tokens.push(seg[i]);
+					if (i + 1 < seg.length) tokens.push(seg.slice(i, i + 2));
+				}
+			} else {
+				tokens.push(seg);
+			}
+		}
+		return tokens;
+	}
+
+	function escapeHtml(str) {
+		return String(str)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	}
+
+	function escapeRegExp(str) {
+		return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	}
+
+	function queryTerms(query) {
+		const parts = String(query).match(/[a-z0-9]+|[\u3400-\u4dbf\u4e00-\u9fff]+/gi) || [];
+		return [...new Set(parts.map((p) => p.toLowerCase()))].sort((a, b) => b.length - a.length);
+	}
+
+	function queryPattern(query) {
+		const terms = queryTerms(query);
+		return terms.length ? new RegExp(terms.map(escapeRegExp).join('|'), 'gi') : null;
+	}
+
+	function highlightHtml(text, query) {
+		const pattern = queryPattern(query);
+		if (!pattern) return escapeHtml(text);
+		let html = '';
+		let last = 0;
+		let m;
+		while ((m = pattern.exec(text))) {
+			if (!m[0].length) {
+				pattern.lastIndex++;
+				continue;
+			}
+			html += escapeHtml(text.slice(last, m.index)) + '<mark>' + escapeHtml(m[0]) + '</mark>';
+			last = m.index + m[0].length;
+		}
+		return html + escapeHtml(text.slice(last));
+	}
+
+	function buildExcerpt(content, query) {
+		const pattern = queryPattern(query);
+		let start = 0;
+		let end = Math.min(content.length, 170);
+		let first = null;
+		if (pattern) {
+			pattern.lastIndex = 0;
+			first = pattern.exec(content);
+		}
+		if (first) {
+			start = Math.max(0, first.index - 45);
+			end = Math.min(content.length, first.index + first[0].length + 115);
+			if (start > 0 && /[\uDC00-\uDFFF]/.test(content[start] || '')) start--;
+			if (end < content.length && /[\uDC00-\uDFFF]/.test(content[end] || '')) end++;
+		}
+		const text = content.slice(start, end);
+		let html = '';
+		if (pattern) {
+			pattern.lastIndex = 0;
+			let last = 0;
+			let m;
+			while ((m = pattern.exec(text))) {
+				if (!m[0].length) {
+					pattern.lastIndex++;
+					continue;
+				}
+				html += escapeHtml(text.slice(last, m.index)) + '<mark>' + escapeHtml(m[0]) + '</mark>';
+				last = m.index + m[0].length;
+			}
+			html += escapeHtml(text.slice(last));
+		} else {
+			html = escapeHtml(text);
+		}
+		return (start > 0 ? '…' : '') + html + (end < content.length ? '…' : '');
+	}
+
+	function initSearch(root) {
+		const lang = root.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+		const t = STRINGS[lang];
+		const form = root.querySelector('[data-search-form]');
+		const input = root.querySelector('[data-search-input]');
+		const clearBtn = root.querySelector('[data-search-clear]');
+		const message = root.querySelector('[data-search-message]');
+		const list = root.querySelector('[data-search-list]');
+		const pagination = root.querySelector('[data-search-pagination]');
+		const firstBtn = root.querySelector('[data-search-first]');
+		const prevBtn = root.querySelector('[data-search-prev]');
+		const nextBtn = root.querySelector('[data-search-next]');
+		const lastBtn = root.querySelector('[data-search-last]');
+		const pageInput = root.querySelector('[data-search-page-input]');
+		const pageEnd = root.querySelector('.pagination-end');
+		if (!form || !input || !clearBtn || !message || !list || !pagination || !firstBtn || !prevBtn || !nextBtn || !lastBtn || !pageInput || !pageEnd) return;
+
+		let searcher = null;
+		let results = [];
+		let currentQuery = '';
+		let currentPage = 1;
+		let totalPages = 1;
+		let searchTimer = 0;
+
+		const longPlaceholder = input.placeholder;
+		const shortPlaceholder = input.getAttribute('data-short-placeholder') || longPlaceholder;
+		const syncPlaceholder = () => {
+			input.placeholder = window.matchMedia('(max-width: 349.98px)').matches ? shortPlaceholder : longPlaceholder;
+		};
+		syncPlaceholder();
+		window.addEventListener('resize', syncPlaceholder);
+
+		const updateUrl = (query) => {
+			const url = new URL(window.location.href);
+			if (query) url.searchParams.set('q', query);
+			else url.searchParams.delete('q');
+			history.replaceState(null, '', url);
+		};
+
+		const syncPagination = () => {
+			pagination.hidden = totalPages <= 1;
+			if (totalPages <= 1) return;
+			firstBtn.classList.toggle('is-disabled', currentPage === 1);
+			firstBtn.setAttribute('aria-disabled', currentPage === 1 ? 'true' : 'false');
+			prevBtn.classList.toggle('is-disabled', currentPage === 1);
+			prevBtn.setAttribute('aria-disabled', currentPage === 1 ? 'true' : 'false');
+			nextBtn.classList.toggle('is-disabled', currentPage === totalPages);
+			nextBtn.setAttribute('aria-disabled', currentPage === totalPages ? 'true' : 'false');
+			lastBtn.classList.toggle('is-disabled', currentPage === totalPages);
+			lastBtn.setAttribute('aria-disabled', currentPage === totalPages ? 'true' : 'false');
+			pageInput.value = String(currentPage);
+			pageInput.dataset.max = String(totalPages);
+			pageInput.classList.remove('is-out-of-range');
+			pageEnd.textContent = String(totalPages);
+		};
+
+		const clearResults = () => {
+			results = [];
+			currentQuery = '';
+			currentPage = 1;
+			totalPages = 1;
+			message.textContent = '';
+			list.replaceChildren();
+			syncPagination();
+		};
+
+		const setResultsMessage = (count, query) => {
+			const number = document.createElement('span');
+			number.className = 'search-count';
+			number.textContent = String(count);
+			message.replaceChildren();
+			if (lang === 'zh') {
+				message.append('找到', number, `个与「${query}」相关的结果`);
+			} else {
+				message.append(number, ` ${count === 1 ? 'result' : 'results'} for “${query}”`);
+			}
+		};
+
+		const renderResults = () => {
+			const frag = document.createDocumentFragment();
+			const startIndex = (currentPage - 1) * PAGE_SIZE;
+			for (const r of results.slice(startIndex, startIndex + PAGE_SIZE)) {
+				const li = document.createElement('li');
+				li.className = 'search-result';
+				const title = document.createElement('h3');
+				title.className = 'search-result-title';
+				const link = document.createElement('a');
+				link.className = 'search-result-link';
+				link.href = r.url;
+				link.innerHTML = highlightHtml(r.title || '', currentQuery);
+				title.appendChild(link);
+				const excerpt = document.createElement('p');
+				excerpt.className = 'search-result-excerpt';
+				excerpt.innerHTML = buildExcerpt(r.content || '', currentQuery);
+				li.append(title, excerpt);
+				frag.appendChild(li);
+			}
+			list.replaceChildren(frag);
+			syncPagination();
+		};
+
+		const scrollToSearchTop = () => {
+			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const top = Math.max(0, root.getBoundingClientRect().top + window.scrollY - 80);
+			window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+		};
+
+		const goToPage = (page) => {
+			const next = Math.min(Math.max(1, page), totalPages);
+			if (next === currentPage) {
+				pageInput.value = String(currentPage);
+				syncPagination();
+				return;
+			}
+			currentPage = next;
+			renderResults();
+			scrollToSearchTop();
+		};
+
+		const runSearch = () => {
+			searchTimer = 0;
+			const raw = input.value;
+			const query = raw.trim();
+			clearBtn.hidden = raw.length === 0;
+			updateUrl(query);
+			currentPage = 1;
+			if (!query) {
+				clearResults();
+				return;
+			}
+			if (!searcher) {
+				message.textContent = t.loading;
+				return;
+			}
+			currentQuery = query;
+			results = searcher.search(query, {
+				boost: { title: 4 },
+				combineWith: 'AND',
+				prefix: (term) => /^[a-z0-9]/.test(term),
+				fuzzy: false,
+			});
+			totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+			if (!results.length) {
+				message.textContent = lang === 'zh' ? `未找到与「${query}」相关的结果` : `No results for “${query}”`;
+				list.replaceChildren();
+				syncPagination();
+				return;
+			}
+			setResultsMessage(results.length, query);
+			renderResults();
+		};
+
+		const scheduleSearch = () => {
+			if (searchTimer) window.clearTimeout(searchTimer);
+			searchTimer = window.setTimeout(runSearch, 60);
+		};
+
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (searchTimer) window.clearTimeout(searchTimer);
+			runSearch();
+		});
+		input.addEventListener('input', scheduleSearch);
+		clearBtn.addEventListener('click', () => {
+			input.value = '';
+			clearBtn.hidden = true;
+			updateUrl('');
+			clearResults();
+			input.focus();
+		});
+		firstBtn.addEventListener('click', () => {
+			if (currentPage > 1) goToPage(1);
+		});
+		prevBtn.addEventListener('click', () => {
+			if (currentPage > 1) goToPage(currentPage - 1);
+		});
+		nextBtn.addEventListener('click', () => {
+			if (currentPage < totalPages) goToPage(currentPage + 1);
+		});
+		lastBtn.addEventListener('click', () => {
+			if (currentPage < totalPages) goToPage(totalPages);
+		});
+		pageInput.addEventListener('input', () => {
+			const value = pageInput.value === '' ? NaN : Math.round(Number(pageInput.value));
+			pageInput.classList.toggle('is-out-of-range', Number.isFinite(value) && (value < 1 || value > totalPages));
+		});
+		pageInput.addEventListener('change', () => {
+			const value = pageInput.value === '' ? NaN : Math.round(Number(pageInput.value));
+			goToPage(Number.isFinite(value) ? value : currentPage);
+		});
+		pageInput.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+				event.preventDefault();
+				goToPage(currentPage + (event.key === 'ArrowUp' ? 1 : -1));
+				return;
+			}
+			if (event.key !== 'Enter') return;
+			event.preventDefault();
+			const value = Math.round(Number(pageInput.value));
+			if (Number.isFinite(value) && value >= 1) goToPage(value);
+			pageInput.blur();
+		});
+
+		const initialQuery = (new URLSearchParams(window.location.search).get('q') || '').trim();
+		if (initialQuery) input.value = initialQuery;
+		clearBtn.hidden = input.value.length === 0;
+		if (!initialQuery) input.focus();
+
+		fetch(`/search-index/${lang}.json`)
+			.then((res) => {
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				return res.json();
+			})
+			.then((docs) => {
+				searcher = new MiniSearch({
+					fields: ['title', 'content'],
+					storeFields: ['url', 'title', 'content'],
+					tokenize,
+					processTerm: (term) => term.toLowerCase(),
+				});
+				searcher.addAll(docs);
+				if (input.value.trim()) runSearch();
+			})
+			.catch(() => {
+				message.textContent = t.error;
+			});
+	}
+
+	document.querySelectorAll('[data-search-root]').forEach(initSearch);
+</script>

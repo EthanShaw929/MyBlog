@@ -6,6 +6,7 @@ import '../styles/print.css'
 import themeInitScript from '../vendor/theme-init.js?raw';
 import siteIcons from '../vendor/site-icons.json';
 import Icon from '../components/Icon.astro';
+import CategoryIcon from '../components/CategoryIcon.astro';
 import SupportButtons from '../components/SupportButtons.astro';
 import CopyrightCard from '../components/CopyrightCard.astro';
 import FontFaces from '../components/FontFaces.astro';
@@ -29,7 +30,7 @@ const katexCss = katexAsset.css;
 const currentYear = new Date().getFullYear();
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isEnglishRoute = currentPath.includes('/en-US');
-// 首页（中/英）不进 pagefind 索引：搜索只命中具体文章页
+// 首页（中/英）不进搜索索引：搜索只命中具体文章页
 const isHome = currentPath === '/' || currentPath === '/en-US';
 const isRssPage = currentPath === '/rss' || currentPath === '/en-US/rss';
 // 目录按钮/弹层：文章页本来就有；RSS 页也给它一份，但只用移动端那套（见 main.css 的 .is-rss-page 规则）
@@ -57,7 +58,7 @@ const navSection = currentPath === navHrefs.blog ? 'blog'
     : (currentPath === navHrefs.ramblings || currentPath.includes('/rants/')) ? 'ramblings'
     : currentPath.startsWith('/blog') ? 'posts'
     : '';
-// 这些是「导航类」页面，本身不进 pagefind 索引（搜索只该命中具体文章页）
+// 这些是「导航类」页面，本身不进搜索索引（搜索只该命中具体文章页）
 const isListingPage = isHome || isRantsRoute || currentPath === navHrefs.posts || currentPath === navHrefs.search;
 const isArticlePage = Boolean(frontmatter?.date && currentPath.startsWith('/blog/') && !frontmatter?.draft && !isListingPage);
 const menuAriaLabel = isEnglishRoute ? 'Menu' : '菜单';
@@ -265,7 +266,7 @@ function getLangSwitchHref(pathname: string) {
 
 ---
 <!doctype html>
-<html lang={htmlLang} data-pagefind-ignore={frontmatter?.draft || isListingPage || isRssPage || isRantArticle ? '' : undefined}> 
+<html lang={htmlLang} data-search-ignore={frontmatter?.draft || isListingPage || isRssPage || isRantArticle ? '' : undefined}> 
 	<head>
 		<script is:inline set:html={themeInitScript}></script>
 		<script is:inline>
@@ -304,10 +305,10 @@ function getLangSwitchHref(pathname: string) {
 
 		<script src="/js/site.js" is:inline></script>
 		<script src="/js/core.js" is:inline></script>
-		<!-- 页面往 <head> 里塞东西的入口（首页用它把 pagefind 的 CSS/JS 提前引进来） -->
+		<!-- 页面往 <head> 里塞东西的入口 -->
 		<slot name="head" />
 	</head>
-	<body data-pagefind-body={isArticlePage && !isRantArticle ? '' : undefined} class={[
+	<body data-search-body={isArticlePage && !isRantArticle ? '' : undefined} class={[
 		currentPath.startsWith('/blog') || isRantsRoute ? 'is-article-page' : '',
 		isRantsRoute ? 'is-rants-index' : '',
 		isRantArticle ? 'is-rant-article' : '',
@@ -318,11 +319,11 @@ function getLangSwitchHref(pathname: string) {
 		isListingPage ? 'is-listing-page' : '',
 	].filter(Boolean).join(' ')}>
 		{currentPath.startsWith('/blog') && (
-			<a class="article-back-btn" id="article-back-btn" href={baseHome} aria-label={isEnglishRoute ? 'Home' : '首页'}>
-				<Icon name="house" />
+			<a class={`article-back-btn${isRantArticle ? ' article-back-btn--rant' : ''}`} id="article-back-btn" href={isRantArticle ? ramblingsHref : baseHome} aria-label={isRantArticle ? 'Ramblings' : (isEnglishRoute ? 'Home' : '首页')}>
+				{isRantArticle ? <CategoryIcon cat="rants" /> : <Icon name="house" />}
 			</a>
 		)}
-		<nav class="navbar" id="top-nav" data-pagefind-ignore>
+		<nav class="navbar" id="top-nav" data-search-ignore>
 			<div class="nav-container">
 				<a href={resolvedBrandUrl} class="nav-brand">
                     {
@@ -358,7 +359,7 @@ function getLangSwitchHref(pathname: string) {
 			</div>
 
 		</nav>
-		<div class="nav-dropdown" id="nav-dropdown" data-pagefind-ignore>
+		<div class="nav-dropdown" id="nav-dropdown" data-search-ignore>
 			<a href={navHrefs.blog} onclick="toggleMenu(false)" data-text={navLabels.blog} class={navSection === 'blog' ? 'active' : undefined}>{navLabels.blog}</a>
 			<a href={navHrefs.posts} onclick="toggleMenu(false)" data-text={navLabels.posts} class={navSection === 'posts' ? 'active' : undefined}>{navLabels.posts}</a>
 			<a href={navHrefs.ramblings} onclick="toggleMenu(false)" data-text={navLabels.ramblings} class={navSection === 'ramblings' ? 'active' : undefined}>{navLabels.ramblings}</a>
@@ -392,7 +393,7 @@ function getLangSwitchHref(pathname: string) {
 							<div>
 								<h1 set:html={renderedTitle}></h1> 
 								{pageDate && (
-									<span class="date" data-pagefind-ignore>
+									<span class="date" data-search-ignore>
 										<span class="date-group">
 											{frontmatter?.draft ? (
 												<span class="page-index is-draft">{isEnglishRoute ? 'Draft' : '草稿'}</span>
@@ -419,7 +420,7 @@ function getLangSwitchHref(pathname: string) {
 										{/* 题图来源（frontmatter.imageCredit，不填就不渲染）：和序号/日期/时间同款 group，
 										    默认推到本行右端；放不下被挤到下一行时由 placeCredit 打 .is-wrapped 左对齐 */}
 										{frontmatter?.imageCredit && (
-											<span class="date-group article-credit" data-pagefind-ignore>
+											<span class="date-group article-credit" data-search-ignore>
 												<Icon name="image" class="date-icon" />
 												{/* 包一层 span：.date-group 是带 4px gap 的 inline-flex，散开的文本和 <icons> 会被当成多个 flex 项，图标两端就多出 gap */}
 												<span set:html={renderTitleHtml(String(frontmatter.imageCredit))}></span>
@@ -435,7 +436,7 @@ function getLangSwitchHref(pathname: string) {
 						const grouped = groupTagsByCat(toCatArray(frontmatter?.category), frontmatter?.tags || [], tagCats);
 						if (grouped.length === 0) return null;
 						return (
-							<div class="article-tags" data-pagefind-ignore>
+							<div class="article-tags" data-search-ignore>
 								{grouped.map((group, gi: number) => (
 									<Fragment key={'cat-' + group.cat}>
 										{gi > 0 && <span class="tag-group-sep" aria-hidden="true"><svg viewBox="0 0 12 24"><rect x="5.25" y="2" width="1.5" height="20" rx=".75" ry=".75"/></svg></span>}
@@ -450,7 +451,7 @@ function getLangSwitchHref(pathname: string) {
 								))}
 								{/* 内容提示（个人观点/剧透等）：与 AI 徽标同区、tag 行右端 */}
 								{postWarnings.length > 0 && (
-									<span class="cw-pills" data-pagefind-ignore>
+									<span class="cw-pills" data-search-ignore>
 										{postWarnings.map((w: string) => (
 											<span class={`tag cat-tag cw-pill cw-${w}`}>{warningLabel(w, isEnglishRoute ? 'en' : 'zh')}</span>
 										))}
@@ -465,7 +466,7 @@ function getLangSwitchHref(pathname: string) {
 					<div>
 						<h1 set:html={renderedTitle}></h1> 
 						{pageDate && (
-							<span class="date" data-pagefind-ignore>
+							<span class="date" data-search-ignore>
 								<span class="date-group">
 									{frontmatter?.draft ? (
 										<span class="page-index is-draft">{isEnglishRoute ? 'Draft' : '草稿'}</span>
@@ -495,7 +496,7 @@ function getLangSwitchHref(pathname: string) {
 							const grouped = groupTagsByCat(toCatArray(frontmatter?.category), frontmatter?.tags || [], tagCats);
 							if (grouped.length === 0) return null;
 							return (
-								<div class="article-tags" data-pagefind-ignore>
+								<div class="article-tags" data-search-ignore>
 									{grouped.map((group, gi: number) => (
 										<Fragment key={'cat-' + group.cat}>
 											{gi > 0 && <span class="tag-group-sep" aria-hidden="true"><svg viewBox="0 0 12 24"><rect x="5.25" y="2" width="1.5" height="20" rx=".75" ry=".75"/></svg></span>}
@@ -510,7 +511,7 @@ function getLangSwitchHref(pathname: string) {
 									))}
 									{/* 内容提示（个人观点/剧透等）：与 AI 徽标同区、tag 行右端 */}
 									{postWarnings.length > 0 && (
-										<span class="cw-pills" data-pagefind-ignore>
+										<span class="cw-pills" data-search-ignore>
 											{postWarnings.map((w: string) => (
 												<span class={`tag cat-tag cw-pill cw-${w}`}>{warningLabel(w, isEnglishRoute ? 'en' : 'zh')}</span>
 											))}
@@ -527,7 +528,7 @@ function getLangSwitchHref(pathname: string) {
 
 		<main class="typography-body">
 			{currentPath.startsWith('/blog') && (
-				<nav class="toc" id="toc" aria-label={isEnglishRoute ? 'Table of contents' : '目录'} data-pagefind-ignore></nav>
+				<nav class="toc" id="toc" aria-label={isEnglishRoute ? 'Table of contents' : '目录'} data-search-ignore></nav>
 			)}
 			{showTocPopup && (
 				<button class="toc-toggle-btn" id="toc-toggle" type="button" aria-label={isEnglishRoute ? 'Table of contents' : '目录'} aria-expanded="false" aria-controls="toc-popup">
@@ -542,12 +543,12 @@ function getLangSwitchHref(pathname: string) {
 				</button>
 			)}
 			{showTocPopup && (
-				<div class="toc-popup" id="toc-popup" data-pagefind-ignore></div>
+				<div class="toc-popup" id="toc-popup" data-search-ignore></div>
 			)}
 			<div class="post-body">
 				<slot />
 				{isLiteraturePost && literatureWordCount > 0 && (
-					<p class="post-word-count" data-pagefind-ignore>
+					<p class="post-word-count" data-search-ignore>
 						{isEnglishRoute ? `${literatureWordCount} words` : `${literatureWordCount} 字`}
 					</p>
 				)}
@@ -570,7 +571,7 @@ function getLangSwitchHref(pathname: string) {
 		</main>
 
 		{(prevPost || nextPost) && (
-			<nav class="post-nav" data-pagefind-ignore>
+			<nav class="post-nav" data-search-ignore>
 				{prevPost ? (
 					<a href={prevPost.url} class="post-nav-link prev">
 						<span class="post-nav-index">{prevIndex}</span>
@@ -610,14 +611,14 @@ function getLangSwitchHref(pathname: string) {
 			</nav>
 		)}
 
-		<footer data-pagefind-ignore>
+		<footer data-search-ignore>
 			<a href={isEnglishRoute ? 'https://www.ethan929.com/en-US/info' : 'https://www.ethan929.com/info'}>{isEnglishRoute ? 'Tech & Copyright' : '技术与版权'}</a>
 			<p>© {currentYear} Ethan Shaw</p>
 			<p>Built with love for Charlie and you all</p>
 		</footer>
 
 		<!-- 全局 Toast 通知 -->
-		<div id="global-toast" class="toast-notice" data-pagefind-ignore>
+		<div id="global-toast" class="toast-notice" data-search-ignore>
 			<Icon name="check" strokeWidth={2.5} />
 			<span></span>
 		</div>
@@ -712,15 +713,17 @@ function getLangSwitchHref(pathname: string) {
 		</button>
 	<script is:inline>
 		(function() {
-			var savedPage = sessionStorage.getItem('blogHomePage');
-			if (savedPage && savedPage !== '1') {
-				var brandLink = document.querySelector('.nav-brand');
-				if (brandLink) {
-					var href = brandLink.getAttribute('href') || '';
-					if (href === '/' || href === '/en-US') {
-						brandLink.setAttribute('href', href + '?page=' + savedPage);
+			var lang = document.documentElement.lang.indexOf('en') === 0 ? 'en' : 'zh';
+			var homePath = lang === 'en' ? '/en-US' : '/';
+			var saved = null;
+			try { saved = JSON.parse(sessionStorage.getItem('blogHomeState:' + lang) || 'null'); } catch (e) {}
+			if (saved && saved.url && (saved.url === homePath || saved.url.indexOf(homePath + '?') === 0)) {
+				document.querySelectorAll('.article-back-btn, .nav-brand').forEach(function(link) {
+					var href = link.getAttribute('href') || '';
+					if (href === homePath || href.indexOf(homePath + '?') === 0) {
+						link.setAttribute('href', saved.url);
 					}
-				}
+				});
 			}
 
 			// 可靠的 JS 两行省略号（post nav 卡片 + 目录条目共用：按词截断，加 …）

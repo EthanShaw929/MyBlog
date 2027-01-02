@@ -94,14 +94,14 @@ const nextPage = Math.min(totalPages, currentPage + 1);
     brandUrl="https://www.ethan929.com/en-US/"
     brandText='<img src="/images/avatar-64.webp" alt="Avatar" class="nav-avatar" width="32" height="32"><span>Ethan</span>'
 >
-    <div class="blog-list-wrapper" data-pagefind-ignore>
-        <div class="cat-filter-bar" data-pagefind-ignore>
+    <div class="blog-list-wrapper" data-search-ignore>
+        <div class="cat-filter-bar" data-search-ignore>
             {categories.filter((cat: any) => !cat.hidden).map((cat: any) => (
                 <button class={`cat-filter-btn cat-filter-btn--${cat.id}`} data-cat={cat.id}>{cat.en}<CategoryIcon cat={cat.id} class="cat-filter-watermark" /></button>
             ))}
         </div>
 
-        <div class="tag-filter-bar" data-pagefind-ignore id="tag-filter-bar">
+        <div class="tag-filter-bar" data-search-ignore id="tag-filter-bar">
             <div class="tag-filter-bar-inner">
             {allTags.map(tag => (
                 <button
@@ -144,7 +144,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
                                 : [];
                             if (grouped.length === 0) return null;
                             return (
-                                <div class="post-tags" data-pagefind-ignore>
+                                <div class="post-tags" data-search-ignore>
                                     {grouped.map((group, gi: number) => (
                                         <Fragment key={'cat-' + group.cat}>
                                             {gi > 0 && <span class="tag-group-sep" aria-hidden="true"><svg viewBox="0 0 12 24"><rect x="5.25" y="2" width="1.5" height="20" rx=".75" ry=".75"/></svg></span>}
@@ -159,7 +159,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
                                     ))}
                                     {/* 内容提示（个人观点/剧透）：frontmatter warning 时显示，与 AI 徽标同区靠右 */}
                                     {postWarnings.length > 0 && (
-                                        <span class="cw-pills" data-pagefind-ignore>
+                                        <span class="cw-pills" data-search-ignore>
                                             {postWarnings.map((w: string) => (
                                                 <span class={`tag cat-tag cw-pill cw-${w}`}>{warningLabel(w, 'en')}</span>
                                             ))}
@@ -172,7 +172,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
                             <h3 set:html={renderTitleHtml(post.frontmatter?.title || 'Untitled post')}></h3>
                         </a>
                         {post.frontmatter?.date && (
-                            <div class="post-meta" data-pagefind-ignore>
+                            <div class="post-meta" data-search-ignore>
                                 <span class="post-meta-item">
                                     <Icon name="calendar-days" class="date-icon" /> <Fragment set:html={formatDate(post.frontmatter.date, LANG)} />
                                 </span>
@@ -194,7 +194,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
             })}
         </ul>
 
-        <div id="post-list-empty" data-pagefind-ignore><p>No matching posts</p></div>
+        <div id="post-list-empty" data-search-ignore><p>No matching posts</p></div>
         </div>
 
         {homePosts.length === 0 && (
@@ -209,9 +209,20 @@ const nextPage = Math.min(totalPages, currentPage + 1);
 
                 <div class="pagination-core">
                     <a
+                        href={buildPageHref(1)}
+                        class={`pagination-nav-button ${currentPage === 1 ? 'is-disabled' : ''}`}
+                        data-page={1}
+                        data-nav="first"
+                        aria-label="First page"
+                        aria-disabled={currentPage === 1 ? 'true' : 'false'}
+                    >
+                        <Icon name="chevrons-left" />
+                    </a>
+                    <a
                         href={buildPageHref(prevPage)}
                         class={`pagination-nav-button ${currentPage === 1 ? 'is-disabled' : ''}`}
                         data-page={prevPage}
+                        data-nav="prev"
                         aria-label="Previous page"
                         aria-disabled={currentPage === 1 ? 'true' : 'false'}
                     >
@@ -231,10 +242,21 @@ const nextPage = Math.min(totalPages, currentPage + 1);
                         href={buildPageHref(nextPage)}
                         class={`pagination-nav-button ${currentPage === totalPages ? 'is-disabled' : ''}`}
                         data-page={nextPage}
+                        data-nav="next"
                         aria-label="Next page"
                         aria-disabled={currentPage === totalPages ? 'true' : 'false'}
                     >
                         <Icon name="chevron-right" />
+                    </a>
+                    <a
+                        href={buildPageHref(totalPages)}
+                        class={`pagination-nav-button ${currentPage === totalPages ? 'is-disabled' : ''}`}
+                        data-page={totalPages}
+                        data-nav="last"
+                        aria-label="Last page"
+                        aria-disabled={currentPage === totalPages ? 'true' : 'false'}
+                    >
+                        <Icon name="chevrons-right" />
                     </a>
                 </div>
 
@@ -249,6 +271,9 @@ const nextPage = Math.min(totalPages, currentPage + 1);
 <script is:inline>
     var activeCategory = '';
     var activeTags = [];
+    var currentPage = 1;
+    var HOME_LANG = document.documentElement.lang.indexOf('en') === 0 ? 'en' : 'zh';
+    var HOME_STATE_KEY = 'blogHomeState:' + HOME_LANG;
 
     var POSTS_PER_PAGE = 8; // 与顶部 postsPerPage 保持一致
 
@@ -310,9 +335,77 @@ const nextPage = Math.min(totalPages, currentPage + 1);
     }
 
     function getPageFromUrl() {
-        const params = new URLSearchParams(window.location.search);
-        const page = Number(params.get('page') || '1');
-        return Number.isFinite(page) && page > 0 ? page : 1;
+        return readHomeStateFromUrl().page;
+    }
+
+    function readHomeStateFromUrl() {
+        var params = new URLSearchParams(window.location.search);
+        var page = Number(params.get('page') || '1');
+        return {
+            page: Number.isFinite(page) && page > 0 ? Math.round(page) : 1,
+            cat: params.get('cat') || '',
+            tags: (params.get('tags') || '').split(',').filter(Boolean)
+        };
+    }
+
+    function applyFiltersFromUrl(state) {
+        var validCats = {};
+        document.querySelectorAll('.cat-filter-btn').forEach(function(b) {
+            validCats[b.getAttribute('data-cat') || ''] = true;
+        });
+        var validTags = {};
+        document.querySelectorAll('.tag-filter-btn').forEach(function(b) {
+            validTags[b.getAttribute('data-tag') || ''] = true;
+        });
+        activeCategory = validCats[state.cat] ? state.cat : '';
+        activeTags = state.tags.filter(function(t) { return validTags[t]; });
+        document.querySelectorAll('.cat-filter-btn').forEach(function(b) {
+            b.classList.toggle('is-active', b.getAttribute('data-cat') === activeCategory);
+        });
+        document.querySelectorAll('.tag-filter-btn').forEach(function(b) {
+            var tag = b.getAttribute('data-tag') || '';
+            b.classList.toggle('active', activeTags.indexOf(tag) !== -1);
+            var cats = (b.getAttribute('data-cats') || '').split(',').filter(Boolean);
+            b.style.display = activeCategory && cats.indexOf(activeCategory) === -1 ? 'none' : '';
+        });
+        var tagBar = document.getElementById('tag-filter-bar');
+        if (tagBar) {
+            if (activeCategory || activeTags.length > 0) {
+                tagBar.classList.remove('is-closing');
+                tagBar.classList.add('is-open');
+            } else {
+                tagBar.classList.remove('is-open', 'is-closing');
+            }
+        }
+    }
+
+    function buildHomeHref(page) {
+        var params = new URLSearchParams();
+        if (page > 1) params.set('page', String(page));
+        if (activeCategory) params.set('cat', activeCategory);
+        if (activeTags.length) params.set('tags', activeTags.join(','));
+        var query = params.toString();
+        var base = window.location.pathname.replace(/\/+$/, '') || '/';
+        return base + (query ? '?' + query : '');
+    }
+
+    function saveHomeState() {
+        var state = {
+            url: window.location.pathname + window.location.search,
+            page: currentPage,
+            cat: activeCategory,
+            tags: activeTags.slice(),
+            scrollY: window.scrollY || 0
+        };
+        try { sessionStorage.setItem(HOME_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function setHomeUrl(page, push) {
+        var target = buildHomeHref(page);
+        if (push) history.pushState({}, '', target);
+        else history.replaceState({}, '', target);
+        currentPage = page;
+        saveHomeState();
     }
 
     function syncPaginationInput(input) {
@@ -326,6 +419,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
     function showPage(page) {
         const list = document.querySelector('.post-list');
         if (!list) return;
+        currentPage = page;
 
         list.classList.add('is-transitioning');
 
@@ -343,6 +437,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
             document.querySelectorAll('.pagination-link').forEach((link) => {
                 const linkPage = Number(link.getAttribute('data-page') || '1');
                 const isCurrent = linkPage === page;
+                link.setAttribute('href', buildHomeHref(linkPage));
                 link.classList.toggle('active', isCurrent);
                 if (isCurrent) {
                     link.setAttribute('aria-current', 'page');
@@ -357,9 +452,9 @@ const nextPage = Math.min(totalPages, currentPage + 1);
             const nextPage = Math.min(totalPages, page + 1);
 
             document.querySelectorAll('.pagination-nav-button').forEach((button) => {
-                const isPrev = button.getAttribute('aria-label') === 'Previous page';
-                const targetPage = isPrev ? prevPage : nextPage;
-                const href = `/en-US?page=${targetPage}`;
+                const nav = button.getAttribute('data-nav');
+                const targetPage = nav === 'first' ? 1 : nav === 'last' ? totalPages : nav === 'prev' ? prevPage : nextPage;
+                const href = buildHomeHref(targetPage);
                 button.setAttribute('data-page', String(targetPage));
                 button.setAttribute('href', href);
 
@@ -399,10 +494,18 @@ const nextPage = Math.min(totalPages, currentPage + 1);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-    var initialPage = getPageFromUrl();
-        sessionStorage.setItem('blogHomePage', String(initialPage));
+        var savedState = null;
+        try { savedState = JSON.parse(sessionStorage.getItem(HOME_STATE_KEY) || 'null'); } catch (e) {}
+        var initialState = readHomeStateFromUrl();
+        applyFiltersFromUrl(initialState);
+        currentPage = initialState.page;
         repaginate();
-        showPage(initialPage);
+        showPage(initialState.page);
+        setHomeUrl(initialState.page, false);
+        var currentUrl = window.location.pathname + window.location.search;
+        if (savedState && savedState.url === currentUrl && savedState.scrollY > 0) {
+            window.setTimeout(function() { window.scrollTo(0, savedState.scrollY); }, 220);
+        }
 
         document.querySelectorAll('.cat-filter-btn').forEach((btn) => {
             btn.addEventListener('click', function() {
@@ -438,10 +541,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
                     // 取消分类：保持当前 tag 显示，随整个栏一起收起（渐隐，无闪现也不瞬间消失）
                     setTagBar(tagBar, false);
                 }
-                var nextUrl = new URL(window.location.href);
-                nextUrl.searchParams.set('page', '1');
-                history.pushState({}, '', nextUrl);
-                sessionStorage.setItem('blogHomePage', '1');
+                setHomeUrl(1, true);
                 repaginate();
                 showPage(1);
                 smoothScrollToTop();
@@ -457,10 +557,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
                 } else {
                     activeTags.splice(idx, 1);
                 }
-                var nextUrl = new URL(window.location.href);
-                nextUrl.searchParams.set('page', '1');
-                history.pushState({}, '', nextUrl);
-                sessionStorage.setItem('blogHomePage', '1');
+                setHomeUrl(1, true);
                 document.querySelectorAll('.tag-filter-btn').forEach(function(b) {
                     b.classList.toggle('active', activeTags.indexOf(b.getAttribute('data-tag') || '') !== -1);
                 });
@@ -479,10 +576,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
 
                 event.preventDefault();
                 const nextPage = Number(link.getAttribute('data-page') || '1');
-                const nextUrl = new URL(window.location.href);
-                nextUrl.searchParams.set('page', String(nextPage));
-                history.pushState({}, '', nextUrl);
-                sessionStorage.setItem('blogHomePage', String(nextPage));
+                setHomeUrl(nextPage, true);
                 showPage(nextPage);
                 smoothScrollToTop();
             });
@@ -537,10 +631,7 @@ const nextPage = Math.min(totalPages, currentPage + 1);
 
                 // 提交时超出总页数就落到最后一页（滚轮/上下键本身不封顶）
                 const pageNum = Math.min(Math.round(targetPage), Number(input.dataset.max || '1'));
-                const nextUrl = new URL(window.location.href);
-                nextUrl.searchParams.set('page', String(pageNum));
-                history.pushState({}, '', nextUrl);
-                sessionStorage.setItem('blogHomePage', String(pageNum));
+                setHomeUrl(pageNum, true);
                 showPage(pageNum);
                 smoothScrollToTop();
                 input.blur();
@@ -549,6 +640,23 @@ const nextPage = Math.min(totalPages, currentPage + 1);
     });
 
     window.addEventListener('popstate', () => {
-        showPage(getPageFromUrl());
+        var state = readHomeStateFromUrl();
+        applyFiltersFromUrl(state);
+        repaginate();
+        showPage(state.page);
+        saveHomeState();
+    });
+
+    var homeScrollTimer = 0;
+    window.addEventListener('scroll', function () {
+        if (homeScrollTimer) return;
+        homeScrollTimer = window.setTimeout(function () {
+            homeScrollTimer = 0;
+            saveHomeState();
+        }, 150);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveHomeState);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') saveHomeState();
     });
 </script>

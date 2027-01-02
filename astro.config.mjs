@@ -376,7 +376,7 @@ function remarkEmbed() {
       }
       const buttonLabel = note ? label + (isEn ? '. ' : '；') + note : label;
       const html =
-        '<div class="video-embed" data-pagefind-ignore data-embed-src="' + src + '">' +
+        '<div class="video-embed" data-search-ignore data-embed-src="' + src + '">' +
         '<button class="video-embed-btn" type="button" aria-label="' + buttonLabel + '">' +
         '<span class="video-embed-center">' +
         '<span class="video-embed-logo">' + logo + '</span>' +
@@ -557,7 +557,7 @@ function remarkAbc() {
       children[i] = {
         type: 'html',
         value:
-          '<div class="abc-score" data-pagefind-ignore>' +
+          '<div class="abc-score" data-search-ignore>' +
           '<pre class="abc-source"><code class="language-abc">' + code + '</code></pre></div>',
       };
     }
@@ -578,7 +578,7 @@ function remarkJianpu() {
       children[i] = {
         type: 'html',
         value:
-          '<div class="jianpu-score" data-pagefind-ignore>' +
+          '<div class="jianpu-score" data-search-ignore>' +
           '<pre class="jianpu-source"><code class="language-jianpu">' + code + '</code></pre></div>',
       };
     }
@@ -627,7 +627,7 @@ function jianpuBravuraFont() {
  *
  * ⚠️ 必须排在 remarkAbc / remarkJianpu **之后**：那两个已经把 code 节点换成了 html 占位，这里只认它们产出的 div。
  * 产出结构：
- *   <div class="score-switch" data-pagefind-ignore>
+ *   <div class="score-switch" data-search-ignore>
  *     <div class="score-switch-tabs" role="group" aria-label="记谱法">…两个按钮…</div>
  *     <div class="abc-score" data-notation="abc">…</div>
  *     <div class="jianpu-score" data-notation="jianpu">…</div>
@@ -690,7 +690,7 @@ function remarkScoreSwitch() {
         out.push({
           type: 'html',
           value:
-            '<div class="score-switch" data-pagefind-ignore>' +
+            '<div class="score-switch" data-search-ignore>' +
             '<div class="score-toolbar" role="group" aria-label="' +
             L.group +
             '">' +
@@ -759,7 +759,7 @@ function remarkScoreSwitch() {
 //   平台链接各占一个字段：qqmusic / wyy / spotify / applemusic，值就是链接；
 //   四个图标总是全排出来，填了链接的可点（main 色），没填的是 sub 色且不可点。
 // ⚠️ 图标是 scripts/build-music-icons.mjs 从 Icons 字体抽出的纯 SVG。
-// ⚠️ 卡片不进站内搜索索引（data-pagefind-ignore），但打印时照常显示。
+// ⚠️ 卡片不进站内搜索索引（data-search-ignore），但打印时照常显示。
 const MUSIC_PLATFORMS = {
   qqmusic: { glyph: 'qqmusic', label: 'QQ音乐' },
   wyy: { glyph: 'wyy', label: '网易云音乐' },
@@ -854,7 +854,7 @@ function remarkMusic() {
         '</svg>' +
         '</span>' +
         '</div>';
-      const cardOpen = '<div class="music-card" data-pagefind-ignore>';
+      const cardOpen = '<div class="music-card" data-search-ignore>';
       if (coverIsRelative) {
         children.splice(
           i,

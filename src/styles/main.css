@@ -159,7 +159,7 @@ body {
     /* CJK 跟西文/数字交界处自动让出 1/8 em 的空隙（CSS Text 4 的 text-autospace）。
        挂在 body 上是「全站所有文字都吃」：正文、标题、卡片、标签、导航、页脚，还有编辑器
        （/admin 的 body 也是这个 body）—— 子元素继承，不用逐处写。
-       ⚠️ 这是**纯排版调整**：不插字符、不改 DOM ⇒ 复制、RSS、pagefind 索引读到的还是
+       ⚠️ 这是**纯排版调整**：不插字符、不改 DOM ⇒ 复制、RSS、搜索索引读到的还是
           「中文ABC中文」原文（实测 range.toString() 与 childNodes 都不变）。
        ⚠️ 已经手打了空格的地方不再叠加（实测 delta 0），现有文章里的空格可以慢慢迁移。
        ⚠️ 标点那头（中文，ABC）不加 —— 那是上面 halt 管的事。
@@ -1109,7 +1109,7 @@ html[lang='zh-CN'] .typography-body i {
     scrollbar-color: rgba(255, 255, 255, 0.2) rgba(0, 0, 0, 0.2) !important;
 }
 
-.typography-body a:not(.post-title-link) {
+.typography-body a:not(.post-title-link):not(.search-result-link) {
     color: var(--primary-blue);
     text-decoration: none;
     border-bottom: 1.5px solid transparent; /* 默认下划线为透明 */
@@ -1117,7 +1117,7 @@ html[lang='zh-CN'] .typography-body i {
 }
 /* 正文链接 hover 才出现的蓝色下划线：按钮式链接（支持按钮 / 音乐卡片平台按钮）自己带边框，
    不能吃这条下划线，否则 hover 时胶囊底部会多出一条蓝线（触屏 / 混合设备上音乐卡片偶发同款） */
-.typography-body a:hover:not(.post-title-link):not(.support-btn):not(.music-link):not(.support-email-link) {
+.typography-body a:hover:not(.post-title-link):not(.support-btn):not(.music-link):not(.support-email-link):not(.search-result-link) {
     border-bottom-color: var(--primary-blue);
 }
 
@@ -1781,6 +1781,10 @@ html[lang='en-US'] .typography-body .footnotes::before {
     box-shadow: var(--card-shadow);
 }
 
+/* 双箭头（首/尾页）与相邻单箭头收紧一点，避免胶囊太长 */
+.pagination-core .pagination-nav-button[data-nav="first"] { margin-right: -0.3rem; }
+.pagination-core .pagination-nav-button[data-nav="last"] { margin-left: -0.3rem; }
+
 .pagination-nav-button,
 .pagination-input {
     display: inline-flex;
@@ -1834,7 +1838,7 @@ html[lang='en-US'] .typography-body .footnotes::before {
 }
 
 .pagination-input {
-    width: 3.5rem;
+    width: 2.2rem;
     text-align: center;
     color: var(--text-main);
     outline: none;

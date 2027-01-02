@@ -28,6 +28,10 @@
 /docs/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# 站内搜索索引：不带哈希，部署后需要尽快拿到新版本
+/search-index/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # GSF б�壨�ļ��������ݹ�ϣ��
 /fonts/gsf/*
   Cache-Control: public, max-age=31536000, immutable
